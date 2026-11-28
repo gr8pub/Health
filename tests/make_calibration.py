@@ -1,5 +1,5 @@
 # Calibration years for gr8 health: python3 tests/make_calibration.py steady|mild|cycle SEED OUT.zip
-# steady: no events. mild: a mild illness on days 300-303 (HRV -7, resting HR +3, temperature +0.4). cycle: 28-day cycle, luteal temperature +0.35.
+# steady: no events. mild: a four-day shift on days 300-303 (HRV -7, resting HR +3, temperature +0.4). cycle: 28-day cycle, luteal temperature +0.35.
 import json, random, zipfile, datetime as dt, io, csv, sys
 MODE=sys.argv[1]; random.seed(int(sys.argv[2]))
 END=dt.date(2026,11,26); N=365

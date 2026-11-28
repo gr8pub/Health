@@ -4,7 +4,7 @@ Free, private analysis of your wearable data, at **health.gr8.pub**.
 
 Drop in an export from an Oura ring, a Garmin watch or Apple Health and get alerts, good and bad trends, and day, week, month and year views. No account, no subscription, no server. Your files are read by your own browser and stored only on your device.
 
-A public-benefit project. Not a medical device.
+A public-benefit project for general wellbeing and personal interest. It is not intended to diagnose, prevent, monitor, treat or manage any medical condition. See the Terms of use on the site's Help page.
 
 ## Why
 
@@ -46,19 +46,19 @@ Oura lets every user export their data from the Membership Hub, with or without 
 
 ## Testing
 
-`tests/make_data.py` builds synthetic Oura, Apple and Garmin exports with a planted illness spell and a rising step trend. `tests/run.mjs` loads them in headless Chrome, visits every page and checks for errors. Real exports have not yet been tested; please open an issue with the file layout (column names only, never your data) if something is not recognised.
+`tests/make_data.py` builds synthetic Oura, Apple and Garmin exports with a planted few-day shift in several measures and a rising step trend. `tests/run.mjs` loads them in headless Chrome, visits every page and checks for errors. Real exports have not yet been tested; please open an issue with the file layout (column names only, never your data) if something is not recognised.
 
 ### Calibration (28 Nov 2026, synthetic data)
 
-`tests/make_calibration.py` builds three kinds of year and `tests/calibrate.mjs` counts what the app raises.
+`tests/make_calibration.py` builds three kinds of synthetic year and `tests/calibrate.mjs` counts how many highlights the app shows. The aim is a quiet app: few highlights when nothing has changed.
 
 | Synthetic year | Worth attention | Watch | Notes | Chance trends |
 |---|---|---|---|---|
-| Steady, no events (3 runs) | 0 | 21 to 37 | 70 to 75 | 0 |
-| Menstrual cycle, no period log | 0 | 38 | 86 | 0 |
-| Mild illness (3 runs) | 0 to 2 | 23 to 38 | 71 to 77 | 0 |
+| Steady, nothing changed (3 runs) | 0 | 21 to 37 | 70 to 75 | 0 |
+| Monthly cycle, no period log | 0 | 38 | 86 | 0 |
+| A four-day shift in HRV, resting heart rate and temperature (3 runs) | 0 to 2 | 23 to 38 | 71 to 77 | 0 |
 
-In all three mild-illness runs a Watch alert appeared within the first three days of the illness. The larger illness in `tests/make_data.py` is flagged Worth attention on its first day. Monthly temperature rises after the first one or two are shown as "possibly your cycle" notes rather than alerts. These figures come from synthetic data and will differ on real exports.
+In the shifted runs the app showed the change within its first three days. Monthly temperature rises after the first one or two are shown as "possibly your cycle" notes. These are software checks on made-up numbers, not evidence about anyone's health, and results on real exports will differ.
 
 ### Layouts tested
 
@@ -75,3 +75,7 @@ Open `index.html` in a browser, or serve the folder with any static host. GitHub
 ## Licence
 
 MIT.
+
+## Terms in brief
+
+Free, "as is", no warranty. Not for medical decisions: ask a doctor, nurse or pharmacist about your health, and call 999 (UK) in an emergency. No health data is collected; files stay in your browser. Oura, Garmin, Apple and Apple Health are trademarks of their owners; this project is independent of them. Nothing in the terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence. Full terms are on the site's Help page. Governed by the law of England and Wales.

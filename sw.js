@@ -1,5 +1,5 @@
 /* Offline cache for gr8 health. Only the app's own files are cached; health data stays in the browser's IndexedDB. */
-const C='gr8-health-2026-11-28b';
+const C='gr8-health-2026-11-28c';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
