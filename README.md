@@ -64,6 +64,14 @@ In the shifted runs the app showed the change within its first three days. Month
 
 Oura: semicolon and comma CSV, JSON inside cells, three different file naming schemes, ZIP64, uncompressed ZIP, a ZIP inside a ZIP, an unzipped folder. Apple: export.zip, an unzipped folder, and an 868 MB export.xml (about 5 seconds, under 60 MB of memory in Chrome). Garmin: account export ZIP and unzipped folder. None of these is a real export yet.
 
+## Comparing devices
+
+Wear two devices over the same days (say an Oura ring and an Apple Watch), import both, and the Devices page compares every measure they share: readings side by side, the daily difference with Bland-Altman limits of agreement, one plotted against the other, and the days they disagreed most. Verdicts: Match closely, Same pattern but offset, Partly agree, Diverge, No variation. `tests/devices.mjs` checks these verdicts on synthetic devices built from one shared set of days.
+
+## Print, PDF and pictures
+
+Every page has Print or PDF and Save as image (PNG). Printing always uses the light theme. Saving a picture works in Chrome and Edge; Safari and Firefox have not been tested and may refuse, in which case the app points to Print or PDF or the device's own screenshot.
+
 ## No need to unzip
 
 Drop the ZIP as it arrives. The page opens it in your browser. If your computer has already unzipped it (Safari on a Mac does this by default), drop the whole folder or use "Choose a folder".

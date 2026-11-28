@@ -112,6 +112,10 @@ td.n,th.n{text-align:right}
 .muted{color:var(--text-secondary)}.small{font-size:.84rem}.tiny{font-size:.76rem}
 .good-t{color:var(--good-ink)}.bad-t{color:var(--critical-ink)}
 .chart{position:relative;width:100%;min-height:60px}
+.pagetools{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-4px 0 6px}
+.devpick{display:flex;align-items:center;gap:6px;flex:1 1 240px;min-width:0;max-width:100%}.devpick select{flex:1;min-width:0;max-width:100%}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--link,var(--s1));text-decoration:underline;cursor:pointer;text-align:left}
+.devtbl tr.on td{background:var(--surface-2)}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart .ax{fill:var(--text-tertiary);font-size:11px;font-variant-numeric:tabular-nums}
 .chart .gl{stroke:var(--grid);stroke-width:1}
@@ -147,7 +151,7 @@ details summary{cursor:pointer;font-weight:600}
 .trend-row svg{width:100%;height:28px}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:10px}.tile .val{font-size:1.3rem}.tile .chip{font-size:.68rem;white-space:normal}}
 @media (max-width:560px){.trend-row{grid-template-columns:1fr 70px auto}.trend-row .sp{display:none}.bar-row{grid-template-columns:100px 1fr 56px}}
-@media print{.side,.mob,.ctrl,.btn,.noprint{display:none!important}.app{display:block}.main{padding:0}.card{break-inside:avoid;box-shadow:none}body{background:#fff}}
+@media print{.side,.mob,.ctrl,.btn,.noprint,.pagetools{display:none!important}.foot{display:block}.app{display:block}.main{padding:0}.card{break-inside:avoid;box-shadow:none}body{background:#fff}}
 @media (forced-colors:active){.chip,.btn{border:1px solid CanvasText}}
 </style>
 </head>
@@ -190,6 +194,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 /* ---------- metric registry ---------- */
 /* pol: +1 higher is better, -1 lower is better, 0 unusual either way */
 const M={
+ dev_z:{l:'Spreads from own normal',u:'',g:'Other',pol:0,f:'1'},
  readiness_score:{l:'Readiness',u:'',g:'Recovery',pol:1,f:'int',key:1,d:'Oura readiness score (0 to 100).'},
  sleep_score:{l:'Sleep score',u:'',g:'Sleep',pol:1,f:'int',key:1,d:'Device sleep score (0 to 100).'},
  activity_score:{l:'Activity score',u:'',g:'Activity',pol:1,f:'int',key:1},
@@ -953,6 +958,7 @@ function scatterChart(el,o){
   for(const v of yTicksFor(o.kx,xl,xh))if(v>=xl&&v<=xh)g+=`<text class="ax" x="${X(v)}" y="${H-18}" text-anchor="middle">${esc(axisLab(o.kx,v))}</text>`;
   g+=`<text class="ax" x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">${esc(o.xl)}</text>`;
   for(const q of p)g+=`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="4" fill="var(--s1)" fill-opacity=".55" stroke="var(--surface-1)" stroke-width="1"/>`;
+  if(o.identity){const lo2=Math.max(xl,yl),hi2=Math.min(xh,yh);if(hi2>lo2)g+=`<line x1="${X(lo2)}" y1="${Y(lo2)}" x2="${X(hi2)}" y2="${Y(hi2)}" stroke="var(--text-tertiary)" stroke-width="1.5" stroke-dasharray="5 4"/>`}
   const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;for(const q of p){sxy+=(q[0]-mx)*(q[1]-my);sxx+=(q[0]-mx)**2}const b=sxx?sxy/sxx:0,a=my-b*mx;
   g+=`<line x1="${X(xl)}" y1="${Y(a+b*xl)}" x2="${X(xh)}" y2="${Y(a+b*xh)}" stroke="var(--s2)" stroke-width="2"/>`;
   g+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" class="hit"/>`;
@@ -972,7 +978,7 @@ function metricChart(k,x0,x1,opt={}){
     lineChart(el,{k,series,band:opt.band===false?[]:bandFor(k,x0,x1),goal,x0,x1,h:opt.h,zero:k==='temp_dev',click:n=>{if(val(n,k)!=null)location.hash='#day--'+ds(n)},marks:opt.marks})})}
 
 /* ---------- views ---------- */
-const PAGES=[['summary','Summary','◎'],['alerts','Alerts','!'],['trends','Trends','↗'],['day','Day','▢'],['week','Week','▤'],['month','Month','▦'],['year','Year','▩'],['explore','Explore','⌕'],['patterns','Patterns','⋈'],['temperature','Temperature','°'],['sep'],['data','Your data','⇪'],['settings','Settings','⚙'],['help','Help and privacy','?']];
+const PAGES=[['summary','Summary','◎'],['alerts','Alerts','!'],['trends','Trends','↗'],['day','Day','▢'],['week','Week','▤'],['month','Month','▦'],['year','Year','▩'],['explore','Explore','⌕'],['patterns','Patterns','⋈'],['temperature','Temperature','°'],['devices','Devices','⇄'],['sep'],['data','Your data','⇪'],['settings','Settings','⚙'],['help','Help and privacy','?']];
 function navHtml(cur,mobile){const al=MODEL&&!MODEL.empty?computeAlerts().filter(a=>a.n>MODEL.last-S().lookback&&['critical','serious'].includes(a.sev)).length:0;
   return PAGES.map(p=>p[0]==='sep'?(mobile?'':'<div class="sep"></div>'):`<a href="#${p[0]}" class="${cur===p[0]?'on':''}" ${cur===p[0]?'aria-current="page"':''}>${mobile?'':`<span aria-hidden="true" style="width:18px;text-align:center">${p[2]}</span>`}${p[1]}${!mobile&&p[0]==='alerts'&&al?`<span class="badge" aria-label="${al} recent alerts">${al}</span>`:''}</a>`).join('')}
 function header(title,sub,right){return `<div class="top"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="grow"></div>${right||''}</div>`}
@@ -983,6 +989,35 @@ function emptyState(){return `${header('Welcome to gr8 health','Free and private
 
 let ROUTE={page:'summary',arg:null};
 function parseRoute(){const h=decodeURIComponent(location.hash).replace(/^#\/?/,'').split(/--|\//);ROUTE={page:h[0]||'summary',arg:h[1]||null,arg2:h[2]||null}}
+/* ---------- print and save as image ---------- */
+function pageTools(){return `<div class="pagetools noprint"><button type="button" class="btn sm" data-act="print" title="Opens your browser's print window, where you can also choose Save as PDF">Print or PDF</button><button type="button" class="btn sm" data-act="snap" title="Saves this page as a PNG picture on this device">Save as image</button></div>`}
+let printTheme=null;
+addEventListener('beforeprint',()=>{printTheme=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light'});
+addEventListener('afterprint',()=>{if(printTheme){document.documentElement.dataset.theme=printTheme;printTheme=null}});
+function shotName(ext){return `gr8-health-${(ROUTE.page||'page')}${ROUTE.arg?'-'+ROUTE.arg:''}-${new Date().toISOString().slice(0,10)}.${ext}`.replace(/[^a-z0-9.-]+/gi,'-')}
+function snapHelp(){alertBox('This browser would not save the page as a picture. Use Print or PDF instead, or your device\'s own screenshot (Windows: Windows+Shift+S, Mac: Cmd+Shift+4, iPhone: side button and volume up together).')}
+async function snapPage(btn){
+  const main=$('#main');if(btn){btn.disabled=true;btn.textContent='Saving…'}
+  try{
+    const w=Math.ceil(main.getBoundingClientRect().width),h=Math.ceil(main.scrollHeight);
+    const clone=main.cloneNode(true);clone.querySelectorAll('.noprint,.pagetools,script').forEach(e=>e.remove());
+    /* keep the chosen option visible in drop-down lists */
+    const sel=main.querySelectorAll('select'),csel=clone.querySelectorAll('select');sel.forEach((s,i)=>{const c=csel[i];if(!c)return;[...c.options].forEach((o,j)=>{if(j===s.selectedIndex)o.setAttribute('selected','selected');else o.removeAttribute('selected')})});
+    clone.removeAttribute('id');clone.style.cssText+=`;width:${w}px;max-width:none;margin:0;overflow:visible`;
+    const bs=getComputedStyle(document.body),root=document.documentElement;
+    const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/]]>/g,']] >');
+    const body=new XMLSerializer().serializeToString(clone);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" data-theme="${root.dataset.theme||'light'}" data-size="${root.dataset.size||''}"><style><![CDATA[${css}]]></style><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="background:${bs.backgroundColor};color:${bs.color};font-family:${bs.fontFamily.replace(/"/g,"'")};font-size:${bs.fontSize};line-height:${bs.lineHeight};width:${w}px;height:${h}px">${body}</div></foreignObject></svg>`;
+    const img=new Image();img.decoding='sync';img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+    const scale=Math.max(1,Math.min(2,16000/h,16000/w));const cv=document.createElement('canvas');cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+    const ctx=cv.getContext('2d');ctx.fillStyle=bs.backgroundColor;ctx.fillRect(0,0,cv.width,cv.height);ctx.scale(scale,scale);ctx.drawImage(img,0,0);
+    const blob=await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('empty')),'image/png')}catch(e){rej(e)}});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=shotName('png');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    alertBox('Picture saved to this device. It contains your health data, so share it with care.');window.__lastSnap={w:cv.width,h:cv.height,size:blob.size};
+  }catch(e){console.warn('snapshot failed',e);snapHelp()}
+  finally{if(btn){btn.disabled=false;btn.textContent='Save as image'}}
+}
+
 function render(){
   parseRoute();const pg=ROUTE.page;
   $('#nav').innerHTML=navHtml(pg);$('#mnav').innerHTML=navHtml(pg,true);
@@ -990,7 +1025,7 @@ function render(){
   const needsData=!['data','settings','help'].includes(pg);
   if(needsData&&(!MODEL||MODEL.empty))html=emptyState();
   else{const f=VIEWS[pg]||VIEWS.summary;html=f()}
-  main.innerHTML=html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. For general wellbeing, not medical use. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a></div>`;
+  main.innerHTML=pageTools()+html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. For general wellbeing, not medical use. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a></div>`;
   bindCommon(main);flushCharts();
   const on=$('#mnav a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
   document.title=(PAGES.find(p=>p[0]===pg)||['','gr8 health'])[1]+' · gr8 health';
@@ -1000,9 +1035,12 @@ function bindCommon(root){
   $$('[data-go]',root).forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
   $$('[data-set]',root).forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.set;let v=inp.type==='number'?parseFloat(inp.value):inp.value;if(inp.tagName==='SELECT'&&/^-?\d+(\.\d+)?$/.test(v))v=+v;if(inp.type==='checkbox')v=inp.checked;if(inp.type==='number'&&!isFinite(v))return;DB.settings[k]=v;applyTheme();await save();rebuild();render()}));
   $$('[data-ui]',root).forEach(b=>b.addEventListener('click',()=>{UI[b.dataset.ui]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;render()}));
+  $$('[data-act]',root).forEach(b=>b.addEventListener('click',()=>{if(b.dataset.act==='print')print();else snapPage(b)}));
+  $$('[data-devpick]',root).forEach(s=>s.addEventListener('change',()=>{UI.devSel=s.value;render()}));
+  $$('[data-devsel]',root).forEach(b=>b.addEventListener('click',()=>{UI.devSel=b.dataset.devsel;render();scrollTo({top:0,behavior:'smooth'})}));
   $$('[data-uisel]',root).forEach(s=>s.addEventListener('change',()=>{UI[s.dataset.uisel]=isNaN(+s.value)||s.value===''?s.value:+s.value;render()}));
 }
-const UI={trendDays:90,alertDays:14,alertSev:'all',exploreK:null,exploreK2:'',exploreDays:90,smooth:1,corrA:'steps',corrB:'sleep_score',corrLag:1,tagLag:1,periodK:'sleep_total',tempDays:180,yearK:'sleep_score'};
+const UI={devAllRows:0,devDays:180,devScale:'raw',devSel:'',trendDays:90,alertDays:14,alertSev:'all',exploreK:null,exploreK2:'',exploreDays:90,smooth:1,corrA:'steps',corrB:'sleep_score',corrLag:1,tagLag:1,periodK:'sleep_total',tempDays:180,yearK:'sleep_score'};
 function segBtns(key,opts){return `<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-ui="${key}" data-v="${v}" class="${UI[key]==v?'on':''}" aria-pressed="${UI[key]==v}">${l}</button>`).join('')}</div>`}
 function metricSelect(key,list,allowNone){return `<select data-uisel="${key}" aria-label="Choose metric">${allowNone?'<option value="">None</option>':''}${groupOptions(list,UI[key])}</select>`}
 function groupOptions(list,cur){const g={};list.forEach(k=>{const gg=meta(k).g;(g[gg]||(g[gg]=[])).push(k)});return Object.keys(g).map(gg=>`<optgroup label="${esc(gg)}">${g[gg].map(k=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(meta(k).l)}</option>`).join('')}</optgroup>`).join('')}
@@ -1024,7 +1062,79 @@ function periodCompare(x0,x1,p0,p1,keys){
 function keyList(){return MODEL.metrics.filter(k=>!meta(k).extra)}
 function mainKeys(){return keyList().filter(k=>['readiness_score','balance_idx','sleep_score','activity_score','sleep_total','sleep_deep','sleep_rem','sleep_eff','bedtime','waketime','hrv','hrv_sdnn','rhr','hr_low','resp','spo2','temp_dev','steps','active_cal','active_min','stress_high','recovery_high','stress_avg','body_battery_max','workouts','workout_min','vo2max','weight'].includes(k))}
 
+/* ---------- device comparison: where two or more sources record the same measure ---------- */
+/* agreement tolerance per measure, in the app's internal units (durations in minutes) */
+const DEV_TOL={steps:{rel:.10},sleep_total:{abs:30},sleep_deep:{abs:20},sleep_rem:{abs:20},sleep_light:{abs:30},sleep_awake:{abs:15},time_in_bed:{abs:30},sleep_eff:{abs:5},sleep_latency:{abs:10},
+  rhr:{abs:3},hr_low:{abs:3},hr_avg_sleep:{abs:3},hr_avg_day:{abs:4},hr_min:{abs:5},hr_max:{abs:10},hrv:{rel:.15},hrv_sdnn:{rel:.15},resp:{abs:1},spo2:{abs:1.5},temp_dev:{abs:.2},active_cal:{rel:.20},total_cal:{rel:.10},
+  distance:{rel:.10},active_min:{abs:15},workout_min:{abs:10},bedtime:{abs:20},waketime:{abs:20},vo2max:{abs:2},weight:{abs:.5}};
+const devTol=(k,level)=>{const t=DEV_TOL[k]||{rel:.10};return t.abs!=null?t.abs:Math.abs(level)*t.rel};
+/* measures that are not the same thing but are often compared; shown only as patterns against each device's own normal */
+const DEV_KIN=[['hrv','hrv_sdnn','HRV (Oura and Garmin report RMSSD, Apple reports SDNN)'],['rhr','hr_low','Resting heart rate against lowest heart rate']];
+function devSources(){return Object.keys(DB.records).filter(id=>DB.records[id].enabled!==false&&DB.records[id].device!=='demo'||DB.records[id].device==='demo'&&Object.keys(DB.records).length===1)}
+function devSeries(id,k,x0,x1){const r=DB.records[id];const out=new Map();for(const d in r.days){const v=r.days[d][k];if(!isNum(v))continue;const n=dn(d);if(n>=x0&&n<=x1)out.set(n,v)}return out}
+function devPair(ka,ia,kb,ib,x0,x1){
+  const A=devSeries(ia,ka,x0,x1),B=devSeries(ib,kb,x0,x1);const ns=[...A.keys()].filter(n=>B.has(n)).sort((x,y)=>x-y);
+  const out={ka,kb,ia,ib,n:ns.length,ns,A,B,same:ka===kb};if(ns.length<3)return out;
+  const a=ns.map(n=>A.get(n)),b=ns.map(n=>B.get(n));out.flatA=!(sd(a)>0);out.flatB=!(sd(b)>0);out.r=pearson(ns.map((n,i)=>[a[i],b[i]]));
+  const ch=[];for(let i=1;i<ns.length;i++)if(ns[i]-ns[i-1]===1)ch.push([a[i]-a[i-1],b[i]-b[i-1]]);out.rChange=ch.length>=7?pearson(ch):NaN;out.nChange=ch.length;
+  if(out.same){const d=ns.map((n,i)=>b[i]-a[i]);out.d=d;out.bias=mean(d);out.sdd=sd(d);out.lo=out.bias-1.96*out.sdd;out.hi=out.bias+1.96*out.sdd;
+    const lvl=median(a.concat(b));out.tol=devTol(ka,lvl);out.within=d.filter(x=>Math.abs(x)<=out.tol).length/d.length;out.withinShift=d.filter(x=>Math.abs(x-out.bias)<=out.tol).length/d.length;
+    out.odd=ns.map((n,i)=>({n,a:a[i],b:b[i],d:d[i],e:Math.abs(d[i]-out.bias)})).filter(o=>o.d<out.lo||o.d>out.hi).sort((x,y)=>y.e-x.e).slice(0,6)}
+  out.verdict=devVerdict(out);return out}
+function devVerdict(p){
+  if(p.n<14)return {c:'learning',w:'Too few shared days',t:`Only ${p.n} day${p.n===1?'':'s'} recorded by both. At least 14 are needed for a fair comparison.`};
+  if(p.flatA||p.flatB){const who=p.flatA&&p.flatB?'Both devices report':`${esc(srcName(p.flatA?p.ia:p.ib))} reports`;return {c:'learning',w:'No variation',t:`${who} the same value every day for this measure, so there is nothing to compare. This can mean the value is a placeholder or a default rather than a real reading.`}}
+  const mv=isNum(p.rChange)?p.rChange:p.r;
+  if(!p.same){return mv>=0.5?{c:'good',w:'Move together',t:'Different measures, but they rise and fall on the same days.'}:mv>=0.25?{c:'warning',w:'Partly move together',t:'Different measures that only sometimes rise and fall together.'}:{c:'serious',w:'Move independently',t:'Different measures that do not rise and fall together.'}}
+  if(p.within>=0.8)return {c:'good',w:'Match closely',t:`On ${Math.round(p.within*100)}% of shared days the two readings were within ${fmt(p.ka,p.tol)} of each other.`};
+  if(Math.abs(p.bias)>p.tol*0.5&&p.withinShift>=0.7&&mv>=0.4)return {c:'warning',w:'Same pattern, offset',t:`They move together, but ${esc(srcName(p.ib))} reads about ${fmt(p.ka,Math.abs(p.bias))} ${p.bias>0?'higher':'lower'} than ${esc(srcName(p.ia))} on a typical day.`};
+  if(mv>=0.4)return {c:'warning',w:'Partly agree',t:'They often move in the same direction, but the size of the readings differs a lot from day to day.'};
+  return {c:'serious',w:'Diverge',t:'The two devices give different readings and do not rise and fall together. Treat this measure with care.'}}
+function devAll(x0,x1){const key='dev|'+x0+'|'+x1;if(memo[key])return memo[key];const ids=devSources(),out=[];
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const ki=new Set(),kj=new Set();for(const d in DB.records[ids[i]].days)for(const k in DB.records[ids[i]].days[d])ki.add(k);for(const d in DB.records[ids[j]].days)for(const k in DB.records[ids[j]].days[d])kj.add(k);
+    for(const k of ki)if(kj.has(k)&&!meta(k).extra){const p=devPair(k,ids[i],k,ids[j],x0,x1);if(p.n>=3)out.push(p)}
+    for(const [a,b] of DEV_KIN){for(const [x,y,ia,ib] of [[a,b,ids[i],ids[j]],[b,a,ids[i],ids[j]]]){if(ki.has(x)&&kj.has(y)&&!(ki.has(y)&&kj.has(x)&&x>y)&&!(ki.has(x)&&kj.has(x))&&!(ki.has(y)&&kj.has(y))){const p=devPair(x,ia,y,ib,x0,x1);if(p.n>=3)out.push(p)}}}}
+  const ord=k=>{const i=KEY_ORDER.indexOf(k);return i<0?99:i};out.sort((a,b)=>ord(a.ka)-ord(b.ka)||b.n-a.n);return memo[key]=out}
+function devZ(m){const v=[...m.values()];const med=median(v),s=Math.max(median(v.map(x=>Math.abs(x-med)))*1.4826,1e-9);return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([n,x])=>[n,(x-med)/s])}
+const devChip=v=>chip({good:{s:'good',i:'✓'},warning:{s:'low',i:'≈'},serious:{s:'alert',i:'✕'},learning:{s:'learning',i:'…'}}[v.c]?{...{good:{s:'good',i:'✓'},warning:{s:'low',i:'≈'},serious:{s:'alert',i:'✕'},learning:{s:'learning',i:'…'}}[v.c],l:v.w}:null);
+function devLabel(p){return p.same?meta(p.ka).l:`${meta(p.ka).l} vs ${meta(p.kb).l}`}
+function devView(){
+  const L=MODEL.last;const span=UI.devDays==='all'?99999:UI.devDays;const x0=Math.max(MODEL.first,L-span+1),x1=L;
+  const ids=devSources();
+  const head=header('Devices','Where your devices measure the same thing, do they agree?');
+  if(ids.length<2)return head+`<div class="card"><h2>Only one source loaded</h2><p class="muted">Import exports from two or more devices worn over the same period (for example an Oura ring and an Apple Watch) and this page compares them measure by measure.</p><button class="btn pri" data-go="#data">Import data</button></div>`;
+  const all=devAll(x0,x1);
+  let sel=all.findIndex(p=>p.ka+'|'+p.kb+'|'+p.ia+'|'+p.ib===UI.devSel);if(sel<0){sel=all.findIndex(p=>p.n>=14);if(sel<0)sel=0}const p=all[sel];
+  const pick=`<label class="small muted devpick">Measure <select data-devpick aria-label="Choose measure and devices">${all.map((q,i)=>`<option value="${esc(q.ka+'|'+q.kb+'|'+q.ia+'|'+q.ib)}" ${i===sel?'selected':''}>${esc(devLabel(q))}: ${esc(srcName(q.ia))} and ${esc(srcName(q.ib))}</option>`).join('')}</select></label>`;
+  const ctrl=`<div class="ctrl">${segBtns('devDays',[[90,'90d'],[180,'6m'],[365,'1y'],['all','All']])}${segBtns('devScale',[['raw','Readings'],['own','Against own normal']])}${all.length?pick:''}</div>`;
+  if(!all.length)return head+ctrl+`<div class="card"><p class="muted">Your sources do not share any measures on the same days in this period.</p></div>`;
+  const keyset=new Set(KEY_ORDER.concat(['sleep_deep','sleep_rem','hr_low','active_cal']));const shown=UI.devAllRows?all:all.filter((q,i)=>i===sel||keyset.has(q.ka));
+  const r2=x=>isNum(x)?(Math.abs(x)<0.005?0:x).toFixed(2):'–';
+  const rows=shown.map(q=>{const i=all.indexOf(q);return `<tr class="${i===sel?'on':''}"><td><button type="button" class="linkbtn" data-devsel="${esc(q.ka+'|'+q.kb+'|'+q.ia+'|'+q.ib)}" aria-pressed="${i===sel}">${esc(devLabel(q))}</button><div class="small muted">${esc(srcName(q.ia))} and ${esc(srcName(q.ib))}</div></td><td class="n">${q.n}</td><td class="n">${q.same&&q.n>=3?esc((q.bias>0?'+':'')+fmt(q.ka,q.bias)):'–'}</td><td class="n">${q.same&&q.n>=3?Math.round(q.within*100)+'%':'–'}</td><td class="n">${r2(isNum(q.rChange)?q.rChange:q.r)}</td><td>${devChip(q.verdict)}</td></tr>`}).join('');
+  const table=`<div class="card" style="margin-top:14px"><h2>Shared measures</h2><div class="tw"><table class="devtbl"><thead><tr><th>Measure</th><th class="n">Shared days</th><th class="n">Average difference</th><th class="n">Days in step</th><th class="n">Move together</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted">Average difference is the second device minus the first. Days in step: share of days the two readings were within ${'a set margin'} (for example 30 minutes of sleep, 3 bpm, 10% of steps). Move together: correlation of day-to-day changes, from -1 to 1. Choose a measure to see its charts above.</p>${all.length>shown.length||UI.devAllRows?`<button type="button" class="btn sm" data-ui="devAllRows" data-v="${UI.devAllRows?0:1}">${UI.devAllRows?'Show main measures only':'Show all '+all.length+' shared measures'}</button>`:''}</div>`;
+  const cA='var(--s1)',cB='var(--s2)';
+  const own=UI.devScale==='own'||!p.same;
+  const ptsA=own?devZ(p.A):[...p.A.entries()].sort((a,b)=>a[0]-b[0]),ptsB=own?devZ(p.B):[...p.B.entries()].sort((a,b)=>a[0]-b[0]);
+  const zk='dev_z';
+  const over=`<div class="card"><h2>${esc(devLabel(p))}: ${own?'each against its own normal':'readings side by side'}</h2>
+    <div class="legend"><span><b class="ln" style="background:${cA}"></b>${esc(srcName(p.ia))}${p.same?'':' ('+esc(meta(p.ka).l)+')'}</span><span><b class="ln" style="background:${cB}"></b>${esc(srcName(p.ib))}${p.same?'':' ('+esc(meta(p.kb).l)+')'}</span></div>
+    ${slot(el=>lineChart(el,{k:own?zk:p.ka,series:[{name:srcName(p.ia),color:cA,pts:ptsA,w:1.8,dots:ptsA.length<60,k:own?zk:p.ka},{name:srcName(p.ib),color:cB,pts:ptsB,w:1.8,dots:ptsB.length<60,k:own?zk:p.kb}],x0,x1,zero:own,h:240,label:devLabel(p)+' by device'}))}
+    <p class="small muted">${own?'Each line shows how far that device\'s reading was from its own typical value, in spreads. This removes any fixed offset and shows only whether the two rise and fall together.':'The actual readings from each device. Lines close together mean the devices agree.'}</p>
+    <p>${devChip(p.verdict)} ${p.verdict.t}</p></div>`;
+  let diff='';
+  if(p.same&&p.n>=3){const dp=p.ns.map((n,i)=>[n,p.d[i]]);
+    diff=`<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Difference each day</h2><div class="legend"><span><b class="ln" style="background:var(--s7)"></b>${esc(srcName(p.ib))} minus ${esc(srcName(p.ia))}</span><span><b class="ln" style="background:var(--s2)"></b>Average difference</span><span><b style="background:var(--band)"></b>Usual range of the difference</span></div>
+      ${slot(el=>lineChart(el,{k:p.ka,series:[{name:'Difference',color:'var(--s7)',pts:dp,w:1.6,dots:dp.length<60},{name:'Average difference',color:'var(--s2)',pts:[[p.ns[0],p.bias],[p.ns[p.ns.length-1],p.bias]],w:1.4,dash:'5 4',noTip:true,gap:1e9}],band:dp.map(([n])=>[n,p.lo,p.hi]),x0,x1,zero:true,h:220,label:'Daily difference between devices'}))}
+      <p class="small muted">On a typical day the difference was ${esc((p.bias>0?'+':'')+fmt(p.ka,p.bias))}. On 95% of days it stayed between ${esc(fmt(p.ka,p.lo))} and ${esc(fmt(p.ka,p.hi))} (Bland-Altman limits of agreement).</p></div>
+      <div class="card"><h2>One against the other</h2>${slot(el=>scatterChart(el,{pts:p.ns.map((n,i)=>[p.A.get(n),p.B.get(n),n]),kx:p.ka,ky:p.ka,xl:srcName(p.ia),yl:srcName(p.ib),identity:true,h:240}))}
+      <p class="small muted">Each dot is a day. Dots on the dashed line mean both devices gave the same reading; the solid line is the best fit.</p></div></div>`;
+    if(p.odd.length)diff+=`<div class="card" style="margin-top:14px"><h2>Days the devices disagreed most</h2><div class="tw"><table><thead><tr><th>Day</th><th class="n">${esc(srcName(p.ia))}</th><th class="n">${esc(srcName(p.ib))}</th><th class="n">Difference</th></tr></thead><tbody>${p.odd.map(o=>`<tr><td><a href="#day--${ds(o.n)}">${esc(fd(o.n,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</a></td><td class="n">${esc(fmt(p.ka,o.a))}</td><td class="n">${esc(fmt(p.ka,o.b))}</td><td class="n">${esc((o.d>0?'+':'')+fmt(p.ka,o.d))}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Common reasons: one device not worn all night or all day, a loose fit, a nap counted by one and not the other, or a different idea of when the day starts.</p></div>`}
+  const note=`<div class="disclaim">Disagreement between consumer devices is normal: they use different sensors, placements and methods. Neither device is shown here as the right one. Elsewhere in the app, when two sources record the same measure, the one higher in your device order in <a href="#settings">Settings</a> is used.</div>`;
+  return head+ctrl+over+diff+table+note}
+
 const VIEWS={
+ devices(){return devView()},
 summary(){
   const L=MODEL.last;const name=S().name?`, ${esc(S().name)}`:'';
   const keys=KEY_ORDER.filter(k=>MODEL.has(k)&&MODEL.series(k).some(([n])=>n>L-14));
@@ -1034,7 +1144,7 @@ summary(){
   const good=tr.filter(t=>t.dir==='improving').sort((a,b)=>Math.abs(b.effect)-Math.abs(a.effect)).slice(0,4),bad=tr.filter(t=>t.dir==='worsening').sort((a,b)=>Math.abs(b.effect)-Math.abs(a.effect)).slice(0,4);
   const ws=+S().weekStart%7;let w0=L;while(wd(w0)!==ws)w0--;
   const main=MODEL.has('readiness_score')?'readiness_score':MODEL.has('balance_idx')?'balance_idx':MODEL.has('sleep_score')?'sleep_score':keys[0];
-  return header(`Summary${name}`,`Latest data: ${fd(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${sourceLine()}`,`<button class="btn sm noprint" onclick="print()">Print</button>`)+
+  return header(`Summary${name}`,`Latest data: ${fd(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${sourceLine()}`,'')+
   `<div class="tiles">${keys.map(k=>tile(k,latestFor(k),'#day--'+ds(latestFor(k)))).join('')}</div>
   <div class="grid g2" style="margin-top:14px">
    <div class="card"><h2>Alerts in the last 7 days</h2>${al.length?al.map(a=>alertHtml(a)).join(''):'<p class="muted">Nothing unusual. Everything is within your normal range.</p>'}${wins.length?`<h3>Recent wins</h3>${wins.map(a=>alertHtml(a)).join('')}`:''}<p><a href="#alerts">All alerts</a></p></div>
@@ -1156,6 +1266,7 @@ help(){return header('Help and privacy','How to get your data in, and what happe
   <div class="card"><h2>Garmin</h2><ol class="small"><li>Sign in to your Garmin account (Account management, Data management, <strong>Export your data</strong>) and request the export. Garmin emails a download link.</li><li>Drop the ZIP on <a href="#data">Your data</a>.</li><li>Quicker alternative: in Garmin Connect on the web, open a report (Sleep, Steps, Heart rate, Stress) and use its CSV export, then drop the CSV files.</li></ol></div>
   <div class="card"><h2>Other devices and spreadsheets</h2><p class="small">Any CSV or JSON with a date column and daily values usually works: Fitbit, Whoop, Withings, Polar, Samsung or your own spreadsheet. Columns are matched by name (for example "steps", "resting heart rate", "total sleep", "HRV"). Anything not recognised is kept under "Other fields" in Explore, so nothing is lost.</p></div>
   <div class="card"><h2>Your privacy</h2><ul class="small"><li>This page has no server behind it. Files are read by your browser and stored in your browser's own storage on this device.</li><li>No accounts, no tracking, no analytics, no adverts.</li><li>Clearing your browser data or using "Delete all data" removes everything. Use Backup to move to another device.</li><li>The source code is open, so anyone can check this.</li></ul></div>
+  <div class="card"><h2>Comparing devices and saving pages</h2><div class="small"><p>If you import data from more than one device worn over the same days, the Devices page compares every measure they share. For each pair it shows the average difference, the share of days the two readings were within a set margin ("days in step"), whether they rise and fall together (correlation of day-to-day changes), and Bland-Altman limits of agreement: the range the daily difference stays inside on 95% of days. The verdicts are Match closely, Same pattern but offset, Partly agree, Diverge, or No variation. At least 14 shared days are needed. Different measures such as Oura's HRV (RMSSD) and Apple's HRV (SDNN) are only compared as patterns, each against its own normal. No device is treated as the right one.</p><p>Every page has Print or PDF (choose Save as PDF in the print window) and Save as image, which saves a PNG picture to this device. Some browsers, mainly Safari, may refuse to save the picture; Print or PDF and your device's own screenshot always work. Saved pictures and PDFs contain your health data, so share them with care.</p></div></div>
   <div class="card"><h2>Important</h2><p class="small">gr8 health is not a medical device and does not diagnose, treat or prevent any condition. Consumer wearables can be wrong. Scores such as Readiness and Sleep come from the device maker; the "gr8 balance index" is our own simple estimate and is not the same as any manufacturer's score. If you are worried about your health, speak to a doctor, nurse or pharmacist. In an emergency call your local emergency number (999 in the UK) or, in the UK, NHS 111.</p></div>
   <div class="card" id="terms"><h2>Terms of use</h2><div class="small">
   <p><b>Last updated 28 November 2026.</b> By using gr8 health you agree to these terms. If you do not agree, please do not use it.</p>
@@ -1267,7 +1378,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const 
 addEventListener('hashchange',()=>{render();scrollTo(0,0);$('#main').focus({preventScroll:true})});
 (async()=>{await load();applyTheme();rebuild();render();
   if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}})();
-window.__gr8={get DB(){return DB},get MODEL(){return MODEL},computeAlerts,allTrends,trend,runImport};
+window.__gr8={devAll,devPair,rebuild:()=>rebuild(),get DB(){return DB},get MODEL(){return MODEL},computeAlerts,allTrends,trend,runImport};
 </script>
 </body>
 </html>
