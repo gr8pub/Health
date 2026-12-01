@@ -115,6 +115,7 @@ td.n,th.n{text-align:right}
 .chart{position:relative;width:100%;min-height:60px}
 .pagetools{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-4px 0 6px}
 .devpick{display:flex;align-items:center;gap:6px;flex:1 1 240px;min-width:0;max-width:100%}.devpick select{flex:1;min-width:0;max-width:100%}
+.fbrep{width:100%;box-sizing:border-box;min-height:220px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-primary);margin-top:10px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--link,var(--s1));text-decoration:underline;cursor:pointer;text-align:left}
 .devtbl tr.on td{background:var(--surface-2)}
 .chart svg{display:block;width:100%;overflow:visible}
@@ -544,7 +545,7 @@ async function parseCsv(stream,name,ctx){
     if(!kind){buffered.push(o);if(buffered.length>=40)flush();return}
     finish(o)};
   const finish=o=>{const f={};for(const k in o){const v=cellValue(o[k]);if(v&&typeof v==='object')flatten(Array.isArray(v)?{[k]:v}:v,Array.isArray(v)?'':k,f);else f[k]=v}processRow(kind,f,name,ctx);count++};
-  const flush=()=>{if(kind)return;const keys=new Set(header||[]);buffered.forEach(o=>{for(const k in o){const v=cellValue(o[k]);if(v&&typeof v==='object'&&!Array.isArray(v))Object.keys(flatten(v,k,{})).forEach(x=>keys.add(x))}});kind=detectKind(name,keys);const b=buffered;buffered=[];b.forEach(finish)};
+  const flush=()=>{if(kind)return;const keys=new Set(header||[]);buffered.forEach(o=>{for(const k in o){const v=cellValue(o[k]);if(v&&typeof v==='object'&&!Array.isArray(v))Object.keys(flatten(v,k,{})).forEach(x=>keys.add(x))}});kind=detectKind(name,keys);(ctx.layout||(ctx.layout=[])).push({f:String(name).split('/').pop(),kind,cols:(header||[]).slice(0,80)});const b=buffered;buffered=[];b.forEach(finish)};
   for(;;){
     const {value,done}=await rd.read();
     let s=carry+(value||'');carry='';
@@ -647,6 +648,7 @@ function finishCtx(ctx){
 }
 KMAP.oura_sleep_main=KMAP.oura_sleep;
 
+let LASTRUN=null;
 async function runImport(files){
   const logEl=$('#implog'),bar=$('#impbar');
   const lines=[];const log=t=>{lines.push(t);if(logEl){logEl.textContent=lines.join('\n');logEl.scrollTop=1e9}};
@@ -665,8 +667,9 @@ async function runImport(files){
     log(`${s.name}: ${n} days of data`)}
   for(const d in ctx.tags){const nt=DB.notes[d]||(DB.notes[d]={note:'',tags:[]});for(const t of ctx.tags[d])if(!nt.tags.includes(t))nt.tags.push(t)}
   const secs=((performance.now()-t0)/1000).toFixed(1);
-  if(!added&&!ctx.backup)log(`No daily health data recognised (${ctx.rows} rows scanned). If this is a different export, see Help, or send the file layout to the project so it can be added.`);
+  if(!added&&!ctx.backup)log(`No daily health data recognised (${ctx.rows} rows scanned). If this is a different export, see Help. You can send us the file layout (column names only) from "Test it and tell us what breaks" so it can be added.`);
   else log(`Done in ${secs}s. ${ctx.rows.toLocaleString()} rows scanned.`);
+  LASTRUN={lines:lines.slice(0,200),layout:(ctx.layout||[]).slice(0,40)};
   await save();rebuild();
   if(added||ctx.backup)setTimeout(()=>{location.hash='#summary'},700);else render();
 }
@@ -1026,12 +1029,36 @@ function render(){
   const needsData=!['data','settings','help'].includes(pg);
   if(needsData&&(!MODEL||MODEL.empty))html=emptyState();
   else{const f=VIEWS[pg]||VIEWS.summary;html=f()}
-  main.innerHTML=pageTools()+html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. For general wellbeing, not medical use. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a></div>`;
+  main.innerHTML=pageTools()+html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. For general wellbeing, not medical use. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a> &middot; <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('feedback');if(t)t.scrollIntoView()},60)">Report a problem</a></div>`;
   bindCommon(main);flushCharts();
   const on=$('#mnav a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
   document.title=(PAGES.find(p=>p[0]===pg)||['','gr8 health'])[1]+' · gr8 health';
 }
+const APPV='2026-12-01a';
+const _mc=[86,99,41,89,116,112,125,101,121,81,118,99,41,63,97,100,115];
+function mailAddr(){return String.fromCharCode(..._mc.map(c=>c^17))}
+function buildReport(){
+  const L=['gr8 health problem report (this contains no health values)','App version: '+APPV,'Browser: '+navigator.userAgent,'Window: '+innerWidth+' x '+innerHeight+', theme '+(document.documentElement.dataset.theme||'light')];
+  const recs=Object.values((DB&&DB.records)||{}).filter(r=>r.device!=='demo');
+  L.push('Devices loaded: '+(recs.length?recs.map(r=>r.name+' ('+Object.keys(r.days).length+' days)').join('; '):'none'));
+  if(LASTRUN){L.push('','Messages from the last import:',...LASTRUN.lines);
+    if(LASTRUN.layout.length){L.push('','File layouts seen (column names only, no values):');for(const x of LASTRUN.layout)L.push('- '+x.f+' ['+x.kind+']: '+x.cols.join(', '))}}
+  else L.push('','No import has been run in this visit.');
+  L.push('','What I did:','','What I expected:','','What happened instead:','');
+  return L.join('\n')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+function bindFeedback(root){
+  const rep=$('#fbRep',root),out=$('#fbOut',root);if(!rep)return;
+  const note=t=>{out.textContent=t};
+  $('#fbPrep',root).onclick=()=>{rep.value=buildReport();rep.hidden=false;$('#fbCopy',root).hidden=false;note('Read the report and remove anything personal, such as a name inside a file name. Then copy it and paste it into your email or GitHub issue.')};
+  $('#fbCopy',root).onclick=async()=>{note(await copyText(rep.value)?'Report copied.':'Your browser did not allow copying. Select the text and copy it yourself.')};
+  $('#fbMail',root).onclick=()=>{const a=mailAddr();const box=$('#fbAddr',root);box.hidden=false;
+    box.innerHTML='';const sp=document.createElement('span');sp.className='n';sp.textContent=a;box.appendChild(sp);
+    const l=document.createElement('a');l.className='btn sm';l.style.marginLeft='8px';l.textContent='Open my email app';l.href='mailto:'+a+'?subject='+encodeURIComponent('gr8 health feedback')+'&body='+encodeURIComponent('Paste your report here, then add what you did, what you expected and what happened.');box.appendChild(l);
+    const c=document.createElement('button');c.type='button';c.className='btn sm';c.style.marginLeft='8px';c.textContent='Copy address';c.onclick=async()=>{note(await copyText(a)?'Address copied.':'Select the address and copy it yourself.')};box.appendChild(c)};
+}
 function bindCommon(root){
+  bindFeedback(root);
   const demo=$('#demoBtn',root);if(demo)demo.onclick=async()=>{makeDemo();await save();rebuild();location.hash='#summary';render()};
   $$('[data-go]',root).forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
   $$('[data-set]',root).forEach(inp=>inp.addEventListener('change',async()=>{const k=inp.dataset.set;let v=inp.type==='number'?parseFloat(inp.value):inp.value;if(inp.tagName==='SELECT'&&/^-?\d+(\.\d+)?$/.test(v))v=+v;if(inp.type==='checkbox')v=inp.checked;if(inp.type==='number'&&!isFinite(v))return;DB.settings[k]=v;applyTheme();await save();rebuild();render()}));
@@ -1266,18 +1293,33 @@ help(){return header('Help and privacy','How to get your data in, and what happe
   <div class="card"><h2>Apple Health</h2><ol class="small"><li>On your iPhone open the Health app and tap your picture (top right).</li><li>Tap <strong>Export All Health Data</strong> and confirm. It can take a few minutes.</li><li>Save or AirDrop <strong>export.zip</strong> to the device you use for this site, then drop it on <a href="#data">Your data</a>.</li></ol><p class="small muted">Big exports (over 1 GB) work but take a minute or two. If your Oura ring also writes to Apple Health, import both and set the priority in Settings.</p></div>
   <div class="card"><h2>Garmin</h2><ol class="small"><li>Sign in to your Garmin account (Account management, Data management, <strong>Export your data</strong>) and request the export. Garmin emails a download link.</li><li>Drop the ZIP on <a href="#data">Your data</a>.</li><li>Quicker alternative: in Garmin Connect on the web, open a report (Sleep, Steps, Heart rate, Stress) and use its CSV export, then drop the CSV files.</li></ol></div>
   <div class="card"><h2>Other devices and spreadsheets</h2><p class="small">Any CSV or JSON with a date column and daily values usually works: Fitbit, Whoop, Withings, Polar, Samsung or your own spreadsheet. Columns are matched by name (for example "steps", "resting heart rate", "total sleep", "HRV"). Anything not recognised is kept under "Other fields" in Explore, so nothing is lost.</p></div>
-  <div class="card"><h2>Your privacy</h2><ul class="small"><li>This page has no server behind it. Files are read by your browser and stored in your browser's own storage on this device.</li><li>No accounts, no tracking, no analytics, no adverts.</li><li>Clearing your browser data or using "Delete all data" removes everything. Use Backup to move to another device.</li><li>The source code is open, so anyone can check this.</li></ul></div>
+  <div class="card"><h2>Your privacy</h2><ul class="small"><li>This page has no server behind it. Files are read by your browser and stored in your browser's own storage on this device.</li><li>No accounts, no tracking, no analytics, no adverts.</li><li>Clearing your browser data or using "Delete all data" removes everything. Use Backup to move to another device.</li><li>The source code is open, so anyone can check this.</li><li>The only information we ever receive is what you choose to email us, and we ask you not to include health data.</li></ul></div>
   <div class="card"><h2>Comparing devices and saving pages</h2><div class="small"><p>If you import data from more than one device worn over the same days, the Devices page compares every measure they share. For each pair it shows the average difference, the share of days the two readings were within a set margin ("days in step"), whether they rise and fall together (correlation of day-to-day changes), and Bland-Altman limits of agreement: the range the daily difference stays inside on 95% of days. The verdicts are Match closely, Same pattern but offset, Partly agree, Diverge, or No variation. At least 14 shared days are needed. Different measures such as Oura's HRV (RMSSD) and Apple's HRV (SDNN) are only compared as patterns, each against its own normal. No device is treated as the right one.</p><p>Every page has Print or PDF (choose Save as PDF in the print window) and Save as image, which saves a PNG picture to this device. Some browsers, mainly Safari, may refuse to save the picture; Print or PDF and your device's own screenshot always work. Saved pictures and PDFs contain your health data, so share them with care.</p></div></div>
+  <div class="card" id="feedback"><h2>Test it and tell us what breaks</h2><div class="small">
+  <p>gr8 health is new and has so far been tested only on made-up exports, so real files may behave differently. If you try it with your own export, we would be glad to hear what worked, what confused you and what broke. Kind, specific notes help most, and you do not need to be technical.</p>
+  <h3>How to send a report</h3>
+  <ol><li>Press <b>Prepare a report</b>. It lists the app version, your browser, the messages from your last import and the column names in your files. It never includes your health values.</li><li>Read it and remove anything personal, such as a name inside a file name.</li><li>Send it by email or open a GitHub issue, then add what you did, what you expected and what happened.</li></ol>
+  <p><b>Please never send or post your real health data, your export files, or screenshots that show your numbers.</b> If you do by mistake, we will delete it and ask you to remove it from anywhere else you posted it. GitHub issues are public, so use email if in doubt.</p>
+  <h3>What makes a note useful</h3>
+  <ul><li>One problem or idea per message.</li><li>Say which device and export you used, and what you saw on screen.</li><li>Ideas are welcome. Tell us the reason, so we can weigh it.</li><li>Be kind. This is a free, volunteer project, and the people reading are doing their best.</li></ul>
+  <h3>What happens next</h3>
+  <p>We read every message and aim to reply, but we cannot promise a time. We will tell you if we cannot reproduce a problem or do not plan a change. We keep your email address and message only to reply and fix problems, and delete them on request.</p>
+  <div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" id="fbPrep">Prepare a report</button><button type="button" class="btn sm" id="fbMail">Show email address</button><a class="btn sm" href="https://github.com/gr8pub/Health/issues/new/choose" target="_blank" rel="noopener noreferrer">Open a GitHub issue</a></div>
+  <div id="fbAddr" hidden style="margin-top:10px"></div>
+  <textarea id="fbRep" class="fbrep" hidden aria-label="Problem report, you can edit it before copying"></textarea>
+  <div style="margin-top:8px"><button type="button" class="btn sm" id="fbCopy" hidden>Copy report</button></div>
+  <p id="fbOut" class="small muted" role="status" aria-live="polite"></p>
+  </div></div>
   <div class="card"><h2>Important</h2><p class="small">gr8 health is not a medical device and does not diagnose, treat or prevent any condition. Consumer wearables can be wrong. Scores such as Readiness and Sleep come from the device maker; the "gr8 balance index" is our own simple estimate and is not the same as any manufacturer's score. If you are worried about your health, speak to a doctor, nurse or pharmacist. In an emergency call your local emergency number (999 in the UK) or, in the UK, NHS 111.</p></div>
   <div class="card" id="terms"><h2>Terms of use</h2><div class="small">
-  <p><b>Last updated 28 November 2026.</b> By using gr8 health you agree to these terms. If you do not agree, please do not use it.</p>
+  <p><b>Last updated 1 December 2026.</b> By using gr8 health you agree to these terms. If you do not agree, please do not use it.</p>
   <h3>What gr8 health is for</h3><p>gr8 health is a free tool for general wellbeing, fitness and personal interest. It shows the data your own wearable has already recorded, compares each day with your own recent past and points out changes and patterns. It is not intended to diagnose, prevent, monitor, treat or manage any disease, injury or medical condition, and it must not be used to make decisions about medical care or medication. Highlights such as "Watch" or "Worth attention" describe how a number compares with your own past readings. They do not mean anything is wrong with your health, and their absence does not mean everything is fine.</p>
   <h3>Your health</h3><p>Always ask a doctor, nurse, pharmacist or other qualified professional about your health, and do not ignore or delay professional advice because of anything shown here. If you feel unwell, trust how you feel rather than the numbers. In an emergency call 999 in the UK, or your local emergency number.</p>
   <h3>Accuracy</h3><p>Results depend on the data your device recorded and exported, which can be incomplete or wrong. gr8 health reads file layouts it was built and tested for and may misread others. Statistics describe patterns in your past data; they are not predictions, and correlations do not show cause. The service is provided free, "as is" and "as available", without any warranty that it is accurate, complete, uninterrupted or fit for a particular purpose.</p>
-  <h3>Your data and privacy</h3><p>Your files are read inside your browser and are not sent to us or to anyone else. We do not collect, store or see your health data, and we use no cookies, accounts, analytics or adverts. Your data is kept in this browser's storage on this device until you delete it. You are responsible for who else can use this device and for keeping your own backups. If you use a shared or work device, delete your data when you finish.</p>
+  <h3>Your data and privacy</h3><p>Your files are read inside your browser and are not sent to us or to anyone else. We do not collect, store or see your health data, and we use no cookies, accounts, analytics or adverts. Your data is kept in this browser's storage on this device until you delete it. You are responsible for who else can use this device and for keeping your own backups. If you use a shared or work device, delete your data when you finish. If you email us, we receive your email address and what you write. We use them only to reply and fix problems, keep them no longer than needed, and delete them on request. Please do not send health data.</p>
   <h3>Liability</h3><p>To the fullest extent the law allows, the people behind gr8 health are not liable for any loss or damage arising from using or relying on it, including loss of data. Nothing in these terms excludes or limits liability for death or personal injury caused by negligence, for fraud, or for anything else that cannot lawfully be excluded or limited, and nothing affects your legal rights as a consumer.</p>
   <h3>Other companies</h3><p>Oura, Garmin, Apple and Apple Health are trademarks of their owners. gr8 health is independent and is not made, endorsed or supported by any of them. It does not reproduce their scores or features. Use of each device's export is subject to that company's own terms.</p>
-  <h3>Code and changes</h3><p>The source code is published under the MIT licence, which has its own no-warranty terms. We may change or withdraw gr8 health, or these terms, at any time; the date above shows the latest version. These terms are governed by the law of England and Wales. Questions and problems: open an issue at github.com/gr8pub/health.</p>
+  <h3>Code and changes</h3><p>The source code is published under the MIT licence, which has its own no-warranty terms. We may change or withdraw gr8 health, or these terms, at any time; the date above shows the latest version. These terms are governed by the law of England and Wales. Questions and problems: use "Test it and tell us what breaks" on this page, or open an issue at github.com/gr8pub/Health.</p>
   </div></div></div>`}
 };
 function range(a,b){const o=[];for(let n=a;n<=b;n++)o.push(n);return o}

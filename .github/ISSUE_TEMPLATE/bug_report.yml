@@ -1,0 +1,45 @@
+name: Something broke or confused me
+description: A file would not import, a number looks wrong, or a page is hard to use
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. **Please do not paste your real health data, export files or screenshots showing your numbers.** Issues here are public.
+        Use "Prepare a report" in Help on health.gr8.pub to get a safe summary you can paste below.
+  - type: input
+    id: device
+    attributes:
+      label: Which device and export?
+      description: For example Oura export zip, Apple Health export.zip, Garmin data export
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the app (no health values)
+      description: Paste the text from "Prepare a report". Read it first and remove anything personal.
+      render: text
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included my real health data, export files or numbers.
+          required: true

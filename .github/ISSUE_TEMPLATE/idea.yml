@@ -1,0 +1,25 @@
+name: Idea or missing feature
+description: Something you would find useful
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Ideas are welcome. Please do not include your real health data. Issues here are public.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like it to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help you?
+      description: The reason helps us weigh it against other ideas.
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included my real health data or numbers.
+          required: true

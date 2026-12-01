@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Not sure it is a bug, or want to use email
+    url: https://health.gr8.pub/#/help
+    about: Open Help, then "Test it and tell us what breaks". Never post your real health data.

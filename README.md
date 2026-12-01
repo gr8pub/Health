@@ -87,3 +87,7 @@ MIT.
 ## Terms in brief
 
 Free, "as is", no warranty. Not for medical decisions: ask a doctor, nurse or pharmacist about your health, and call 999 (UK) in an emergency. No health data is collected; files stay in your browser. Oura, Garmin, Apple and Apple Health are trademarks of their owners; this project is independent of them. Nothing in the terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence. Full terms are on the site's Help page. Governed by the law of England and Wales.
+
+## Test it and tell us what breaks
+
+So far gr8 health has only been tested on made-up exports. If you try it with your own export, please tell us what worked and what did not. Open Help on the site and use "Test it and tell us what breaks" to make a report that contains no health values, then open a GitHub issue or use the email button on that page. Please never post your real data. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
