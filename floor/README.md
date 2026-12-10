@@ -12,3 +12,5 @@ A free weekly checker for the Minimum Viable Longevity Floor, a companion to the
 Status: draft of 10 December 2026. Do not link from anywhere public until the article is live. Remove the "Draft, not yet released" badge (id draftBadge) at that point.
 
 Licence: to be chosen by the author before release. None is set here.
+
+Extra draft pages added 10 December 2026, not linked from anywhere yet so they can be tried first (review 31 January 2027): doctor.html, calendar.html, group.html, compare.html.
