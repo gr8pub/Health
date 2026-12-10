@@ -2,7 +2,7 @@ import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 const BASE='http://127.0.0.1:8765/index.html';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const errs=[];
-async function fresh(vp={width:1280,height:900},scheme='light'){const c=await browser.newContext({viewport:vp,colorScheme:scheme});const p=await c.newPage();p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));await p.goto(BASE+'#/data');return {c,p}}
+async function fresh(vp={width:1280,height:900},scheme='light'){const c=await browser.newContext({viewport:vp,colorScheme:scheme});await c.addInitScript(()=>{try{localStorage.setItem('gr8-accept',JSON.stringify({v:'2026-12-10',at:'test'}))}catch(e){}});const p=await c.newPage();p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));await p.goto(BASE+'#/data');return {c,p}}
 async function imp(p,files){await p.setInputFiles('#fileIn',files);await p.waitForFunction(()=>/Done in|No daily/.test(document.querySelector('#implog')?.textContent||'')||/summary/.test(location.hash),null,{timeout:60000});await p.waitForTimeout(900)}
 const summary=async p=>p.evaluate(()=>{const M=window.__gr8.MODEL,DB=window.__gr8.DB;const A=window.__gr8.computeAlerts();const T=window.__gr8.allTrends(90);
   const pick=k=>M.series(k).slice(-1)[0];

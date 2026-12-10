@@ -665,7 +665,25 @@ function finishCtx(ctx){
 KMAP.oura_sleep_main=KMAP.oura_sleep;
 
 let LASTRUN=null;
+/* acceptance gate: kept in this browser only, never sent anywhere */
+const TERMS_V='2026-12-10';let accMem=null,accWait=null;
+function acceptance(){try{const a=JSON.parse(localStorage.getItem('gr8-accept'));if(a&&a.v===TERMS_V)return a}catch(e){}return accMem}
+function requireAccept(){if(acceptance())return Promise.resolve(true);if(accWait)return accWait;
+  accWait=new Promise(res=>{const d=document.createElement('dialog');d.id='gate';d.className='card';d.style.cssText='max-width:520px;width:calc(100% - 32px);color:inherit';
+    d.innerHTML=`<h2>Before you add your file</h2><p class="small">gr8 health is a <b>toy</b> for curiosity. It is <b>not health, medical or legal advice</b>, it can be wrong, and it cannot tell you whether you are well. Your file stays on this device. In an emergency call 999 (UK) or your local number.</p>
+    <p class="small"><label><input type="checkbox" id="g1"> I understand this is not health, medical or legal advice, and I will talk to a doctor before changing my health or lifestyle routine.</label></p>
+    <p class="small"><label><input type="checkbox" id="g2"> I accept the <a href="#/help" id="gTerms">Terms of use</a> (version ${TERMS_V}).</label></p>
+    <p><button class="btn pri" id="gOk" disabled>Accept and continue</button> <button class="btn" id="gNo">Cancel</button></p>`;
+    document.body.appendChild(d);const q=s=>d.querySelector(s);
+    const done=ok=>{d.close();d.remove();accWait=null;res(ok)};
+    d.addEventListener('change',()=>{q('#gOk').disabled=!(q('#g1').checked&&q('#g2').checked)});
+    q('#gOk').onclick=()=>{accMem={v:TERMS_V,at:new Date().toISOString()};try{localStorage.setItem('gr8-accept',JSON.stringify(accMem))}catch(e){}done(true)};
+    q('#gNo').onclick=()=>done(false);d.addEventListener('cancel',e=>{e.preventDefault();done(false)});
+    q('#gTerms').onclick=()=>{done(false);setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)};
+    d.showModal()});
+  return accWait}
 async function runImport(files){
+  if(!(await requireAccept()))return;
   const logEl=$('#implog'),bar=$('#impbar');
   const lines=[];const log=t=>{lines.push(t);if(logEl){logEl.textContent=lines.join('\n');logEl.scrollTop=1e9}};
   const prog=f=>{if(bar)bar.style.width=Math.round(clamp(f,0,1)*100)+'%'};
@@ -1005,6 +1023,7 @@ function header(title,sub,right){return `<div class="top"><div><h1>${title}</h1>
 function emptyState(){return `${header('Welcome to gr8 health','Free and private analysis of your wearable data')}
 <div class="card empty"><h2>Bring in your data</h2><p class="muted" style="max-width:560px;margin:0 auto 16px">Works with Oura, Garmin and Apple Health exports, and most daily CSV files. Everything stays in this browser on this device. Nothing is uploaded anywhere.</p>
 <p><a class="btn pri" href="#data">Import my export</a> <button class="btn" id="demoBtn">Try with demo data</button></p>
+<p class="disclaim">Just for curiosity: a toy, not health, medical or legal advice. Talk to a doctor before you change your health or lifestyle routine.</p>
 <p class="small muted">Not sure how to get your file? See <a href="#help">how to export from Oura, Garmin or Apple</a>.</p></div>`}
 
 let ROUTE={page:'summary',arg:null};
@@ -1045,7 +1064,7 @@ function render(){
   const needsData=!['data','settings','help'].includes(pg);
   if(needsData&&(!MODEL||MODEL.empty))html=emptyState();
   else{const f=VIEWS[pg]||VIEWS.summary;html=f()}
-  main.innerHTML=pageTools()+html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. For general wellbeing, not medical use. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a> &middot; <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('feedback');if(t)t.scrollIntoView()},60)">Report a problem</a></div>`;
+  main.innerHTML=pageTools()+html+`<div class="foot">gr8 health, a free public-benefit tool at health.gr8.pub. Just for curiosity: a toy, not health, medical or legal advice. Talk to a doctor before you change your health or lifestyle routine. Your data never leaves this browser. <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a> &middot; <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('feedback');if(t)t.scrollIntoView()},60)">Report a problem</a></div>`;
   bindCommon(main);flushCharts();
   const on=$('#mnav a.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
   document.title=(PAGES.find(p=>p[0]===pg)||['','gr8 health'])[1]+' · gr8 health';
@@ -1286,7 +1305,7 @@ temperature(){
 data(){
   const ids=Object.keys(DB.records);
   return header('Your data','Import, manage, export. Everything stays on this device.')+
-  `<div class="drop" id="drop"><p style="font-size:1.1rem;margin:0 0 6px"><strong>Drop your export here</strong></p><p class="muted small" style="margin:0 0 12px">ZIP, CSV, JSON or Apple export.xml. No need to unzip first. If your computer already unzipped it into a folder, drop the whole folder. Re-importing a newer export updates the same source. gr8 health is for general wellbeing, not medical use; by importing you accept the <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a>.</p>
+  `<div class="drop" id="drop"><p style="font-size:1.1rem;margin:0 0 6px"><strong>Drop your export here</strong></p><p class="muted small" style="margin:0 0 12px">ZIP, CSV, JSON or Apple export.xml. No need to unzip first. If your computer already unzipped it into a folder, drop the whole folder. Re-importing a newer export updates the same source. gr8 health is a toy, not health, medical or legal advice. Before your first import you will be asked to accept the <a href="#/help" onclick="setTimeout(()=>{const t=document.getElementById('terms');if(t)t.scrollIntoView()},60)">Terms of use</a>.</p>
    <button class="btn pri" id="pickBtn">Choose files</button> <button class="btn" id="dirBtn">Choose a folder</button> <button class="btn" id="demoBtn2">Load demo data</button></div>
   <div class="card" id="impbox" hidden style="margin-top:14px"><h2>Import progress</h2><div class="prog"><div id="impbar"></div></div><div class="log" id="implog" aria-live="polite"></div></div>
   <div class="card" style="margin-top:14px"><h2>Sources</h2>${ids.length?`<div class="tw"><table><thead><tr><th>Source</th><th>Dates</th><th class="n">Days</th><th class="n">Measures</th><th>Use</th><th></th></tr></thead><tbody>${ids.map(id=>{const r=DB.records[id],d=Object.keys(r.days).sort(),ms=new Set();d.forEach(x=>Object.keys(r.days[x]).forEach(k=>ms.add(k)));
@@ -1326,10 +1345,11 @@ help(){return header('Help and privacy','How to get your data in, and what happe
   <div style="margin-top:8px"><button type="button" class="btn sm" id="fbCopy" hidden>Copy report</button></div>
   <p id="fbOut" class="small muted" role="status" aria-live="polite"></p>
   </div></div>
-  <div class="card"><h2>Important</h2><p class="small">gr8 health is not a medical device and does not diagnose, treat or prevent any condition. Consumer wearables can be wrong. Scores such as Readiness and Sleep come from the device maker; the "gr8 balance index" is our own simple estimate and is not the same as any manufacturer's score. If you are worried about your health, speak to a doctor, nurse or pharmacist. In an emergency call your local emergency number (999 in the UK) or, in the UK, NHS 111.</p></div>
+  <div class="card"><h2>Important</h2><p class="small"><b>Just for curiosity: a toy, not health, medical or legal advice. Talk to a doctor before you change your health or lifestyle routine.</b></p><p class="small">gr8 health is not a medical device and does not diagnose, treat or prevent any condition. Consumer wearables can be wrong. Scores such as Readiness and Sleep come from the device maker; the "gr8 balance index" is our own simple estimate and is not the same as any manufacturer's score. If you are worried about your health, speak to a doctor, nurse or pharmacist. In an emergency call your local emergency number (999 in the UK) or, in the UK, NHS 111.</p></div>
   <div class="card" id="terms"><h2>Terms of use</h2><div class="small">
-  <p><b>Last updated 1 December 2026.</b> By using gr8 health you agree to these terms. If you do not agree, please do not use it.</p>
+  <p><b>Last updated 10 December 2026.</b> By using gr8 health you agree to these terms. If you do not agree, please do not use it.</p>
   <h3>What gr8 health is for</h3><p>gr8 health is a free tool for general wellbeing, fitness and personal interest. It shows the data your own wearable has already recorded, compares each day with your own recent past and points out changes and patterns. It is not intended to diagnose, prevent, monitor, treat or manage any disease, injury or medical condition, and it must not be used to make decisions about medical care or medication. Highlights such as "Watch" or "Worth attention" describe how a number compares with your own past readings. They do not mean anything is wrong with your health, and their absence does not mean everything is fine.</p>
+  <h3>A toy, not advice</h3><p>gr8 health is for curiosity and fun. Nothing in it is health, medical or legal advice. Before you change anything about your health or lifestyle routine, including exercise, sleep, diet or medication, you must talk to a doctor.</p>
   <h3>Your health</h3><p>Always ask a doctor, nurse, pharmacist or other qualified professional about your health, and do not ignore or delay professional advice because of anything shown here. If you feel unwell, trust how you feel rather than the numbers. In an emergency call 999 in the UK, or your local emergency number.</p>
   <h3>Accuracy</h3><p>Results depend on the data your device recorded and exported, which can be incomplete or wrong. gr8 health reads file layouts it was built and tested for and may misread others. Statistics describe patterns in your past data; they are not predictions, and correlations do not show cause. The service is provided free, "as is" and "as available", without any warranty that it is accurate, complete, uninterrupted or fit for a particular purpose.</p>
   <h3>Your data and privacy</h3><p>Your files are read inside your browser and are not sent to us or to anyone else. We do not collect, store or see your health data, and we use no cookies, accounts, analytics or adverts. Your data is kept in this browser's storage on this device until you delete it. You are responsible for who else can use this device and for keeping your own backups. If you use a shared or work device, delete your data when you finish. If you email us, we receive your email address and what you write. We use them only to reply and fix problems, keep them no longer than needed, and delete them on request. Please do not send health data.</p>
@@ -1419,7 +1439,7 @@ function downloadCsv(){if(!MODEL||MODEL.empty)return;const ks=MODEL.metrics;cons
 function restoreBackup(j){DB={records:j.records||{},notes:j.notes||{},cycle:j.cycle||[],settings:{...DEFAULTS,...(j.settings||{})},v:1};applyTheme()}
 $('#fileIn').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)runImport(f)});
 $('#dirIn').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)runImport(f)});
-$('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.gr8Backup)throw new Error('not a backup');restoreBackup(j);await save();rebuild();location.hash='#summary';render()}catch(err){alertBox('That file is not a gr8 health backup.')}});
+$('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!(await requireAccept()))return;try{const j=JSON.parse(await f.text());if(!j.gr8Backup)throw new Error('not a backup');restoreBackup(j);await save();rebuild();location.hash='#summary';render()}catch(err){alertBox('That file is not a gr8 health backup.')}});
 function alertBox(m){const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 document.addEventListener('dragover',e=>{e.preventDefault();const d=$('#drop');if(d)d.classList.add('over')});
 document.addEventListener('dragleave',e=>{const d=$('#drop');if(d&&!e.relatedTarget)d.classList.remove('over')});
