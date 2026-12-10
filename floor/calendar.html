@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Put it in your calendar</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;background:#fff;color:#131c25}
+h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.1rem;margin:20px 0 6px}.n{border:2px solid #9a4310;border-radius:10px;padding:8px 12px}
+label{display:block;margin:8px 0}input,select,textarea,button{font:inherit;padding:8px;min-height:44px;box-sizing:border-box}textarea{width:100%}
+input[type=checkbox]{min-height:0}.line{border-bottom:1px solid #888;height:2em}button{border:2px solid #0b6b73;border-radius:8px;background:#0b6b73;color:#fff;cursor:pointer}
+@media print{.noprint{display:none}body{padding:0}}</style></head><body>
+<h1>Put it in your calendar</h1>
+<p class="n"><strong>A toy, not health, medical or legal advice.</strong> Talk to a doctor before you change your health or lifestyle routine.</p>
+<p>Pick your days and a time. Bodyweight sessions start 20 minutes later and brisk movement 40 minutes later, so they do not overlap. You get a calendar file to open in your own calendar. Nothing is saved or sent.</p>
+<fieldset><legend>Wall hold (about 11 minutes)</legend><span id="slow"></span></fieldset>
+<fieldset><legend>Bodyweight session (15 minutes)</legend><span id="strong"></span></fieldset>
+<fieldset><legend>Brisk movement (25 minutes)</legend><span id="warm"></span></fieldset>
+<label>Start time <input type="time" id="time" value="12:30"></label>
+<label>Number of weeks <input type="number" id="weeks" value="4" min="1" max="12"></label>
+<p><button type="button" id="go">Make my calendar file</button></p><p id="msg" role="status"></p>
+<script>(function(){
+var D=["MO","TU","WE","TH","FR","SA","SU"],N=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var K={slow:["Wall hold",11,[0,2,4],0],strong:["Bodyweight session",15,[1,5],20],warm:["Brisk movement",25,[3,5,6],40]};
+Object.keys(K).forEach(function(k){var h=document.getElementById(k);D.forEach(function(d,i){var l=document.createElement("label");l.style.display="inline-block";l.style.marginRight="10px";var c=document.createElement("input");c.type="checkbox";c.value=i;c.checked=K[k][2].indexOf(i)>=0;l.appendChild(c);l.appendChild(document.createTextNode(" "+N[i]));h.appendChild(l);});});
+function p(n){return (n<10?"0":"")+n}
+document.getElementById("go").onclick=function(){
+ var t=(document.getElementById("time").value||"12:30").split(":"),w=Math.min(12,Math.max(1,parseInt(document.getElementById("weeks").value,10)||4));
+ var now=new Date(),stamp=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",ev=[];
+ Object.keys(K).forEach(function(k){
+  var days=[].slice.call(document.querySelectorAll("#"+k+" input:checked")).map(function(c){return +c.value});
+  if(!days.length)return;
+  var s=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,+t[0],+t[1]+K[k][3]);
+  while(days.indexOf((s.getDay()+6)%7)<0)s.setDate(s.getDate()+1);
+  var local=s.getFullYear()+p(s.getMonth()+1)+p(s.getDate())+"T"+p(s.getHours())+p(s.getMinutes())+"00";
+  ev.push(["BEGIN:VEVENT","UID:floor-"+k+"-"+now.getTime()+"@floor.local","DTSTAMP:"+stamp,"DTSTART:"+local,"DURATION:PT"+K[k][1]+"M","RRULE:FREQ=WEEKLY;COUNT="+(w*days.length)+";BYDAY="+days.map(function(i){return D[i]}).join(","),"SUMMARY:"+K[k][0],"DESCRIPTION:A toy, not health advice. Talk to a doctor first.","END:VEVENT"].join("\r\n"));
+ });
+ var msg=document.getElementById("msg");
+ if(!ev.length){msg.textContent="Pick at least one day.";return}
+ var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//gr8//floor//EN"].concat(ev,["END:VCALENDAR",""]).join("\r\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="floor-check-plan.ics";document.body.appendChild(a);a.click();a.remove();
+ msg.textContent="Calendar file made. Open it to add the events.";
+};
+})();</script>
+</body></html>
