@@ -4,6 +4,8 @@ Free, private analysis of your wearable data, at **health.gr8.pub**.
 
 Drop in an export from an Oura ring, a Garmin watch or Apple Health and get alerts, good and bad trends, and day, week, month and year views. No account, no subscription, no server. Your files are read by your own browser and stored only on your device.
 
+**Just for curiosity: a toy, not health, medical or legal advice. Talk to a doctor before you change your health or lifestyle routine.**
+
 A public-benefit project for general wellbeing and personal interest. It is not intended to diagnose, prevent, monitor, treat or manage any medical condition. See the Terms of use on the site's Help page.
 
 ## Why
@@ -86,7 +88,7 @@ MIT.
 
 ## Terms in brief
 
-Free, "as is", no warranty. Not for medical decisions: ask a doctor, nurse or pharmacist about your health, and call 999 (UK) in an emergency. No health data is collected; files stay in your browser. Oura, Garmin, Apple and Apple Health are trademarks of their owners; this project is independent of them. Nothing in the terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence. Full terms are on the site's Help page. Governed by the law of England and Wales.
+Free, "as is", no warranty. A toy, not health, medical or legal advice. Talk to a doctor before changing your health or lifestyle routine. Not for medical decisions: ask a doctor, nurse or pharmacist about your health, and call 999 (UK) in an emergency. No health data is collected; files stay in your browser. Oura, Garmin, Apple and Apple Health are trademarks of their owners; this project is independent of them. Nothing in the terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence. Full terms are on the site's Help page. Governed by the law of England and Wales.
 
 ## Test it and tell us what breaks
 
