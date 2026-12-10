@@ -231,7 +231,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       </article>
 
       <article class="tile" data-k="together" data-met="false">
-        <div class="top"><h3>Together</h3><span class="trust">Moderate</span></div>
+        <div class="top"><h3>Together</h3><span class="trust">Moderate to weak</span></div>
         <p class="how">The same people, the same activity, every week, for at least eight weeks. About 60 minutes.</p>
         <div class="ctrls">
           <button type="button" class="tog" data-act="tog" data-k="together" aria-pressed="false">I went to my group</button>
@@ -298,10 +298,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="scroll">
       <table class="grades">
         <tbody>
-          <tr><th>Slow</th><td>Firm. Rests on pooled randomised trials of blood pressure.</td></tr>
+          <tr><th>Slow</th><td>Firm for isometric training as a group. Rests on pooled randomised trials of blood pressure, and only 4 of the 24 isometric results were wall squats. The beginner wording here is gentler than the trial protocols and has not been tested.</td></tr>
           <tr><th>Warm</th><td>Moderate. Observational studies, where people who already move more may simply be healthier.</td></tr>
           <tr><th>Strong</th><td>Moderate to weak. Observational.</td></tr>
-          <tr><th>Together</th><td>Moderate. Observational studies and one trial pointing the same way.</td></tr>
+          <tr><th>Together</th><td>Moderate to weak. Observational studies link belonging with survival. One small trial in young adults found a benefit for depression and none for loneliness. The eight-week format is the author's design.</td></tr>
           <tr><th>Eat</th><td>Opinion.</td></tr>
         </tbody>
       </table>
@@ -487,6 +487,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     else { T.paused = false; T.end = Date.now() + T.rem; $("tPause").textContent = "Pause"; }
   });
   $("tStop").addEventListener("click", tStopAll);
+  // The browser drops the screen wake lock when the page is hidden, so ask again on return (10 Dec 2026, review October 2027).
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && T.on) lockOn(); });
   $("tTick").addEventListener("click", function () {
     var w = state.weeks[state.week];
     for (var i = 0; i < 3; i++) { if (!w.slow[i]) { w.slow[i] = true; break; } }
