@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Do my devices agree?</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;background:#fff;color:#131c25}
+h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.1rem;margin:20px 0 6px}.n{border:2px solid #9a4310;border-radius:10px;padding:8px 12px}
+label{display:block;margin:8px 0}input,select,textarea,button{font:inherit;padding:8px;min-height:44px;box-sizing:border-box}textarea{width:100%}
+input[type=checkbox]{min-height:0}.line{border-bottom:1px solid #888;height:2em}button{border:2px solid #0b6b73;border-radius:8px;background:#0b6b73;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:4px;border-bottom:1px solid #ccc}td input{width:100%}.card{border:3px solid #2457a6;border-radius:12px;padding:16px;margin-top:16px}@media print{.noprint{display:none}body{padding:0}}</style></head><body>
+<h1>Do my devices agree?</h1>
+<p class="n"><strong>A toy, not health, medical or legal advice.</strong> Talk to a doctor before you change your health or lifestyle routine.</p>
+<p>Wear two devices for the same days. Type each one's average for those days. The card shows only the gap between them. Nothing you type is saved or sent.</p>
+<table class="noprint"><thead><tr><th>Measure</th><th>First device</th><th>Second device</th></tr></thead><tbody><tr><th scope="row">Steps a day</th><td><input type="number" inputmode="decimal" step="any" min="0" id="stepsA" aria-label="Steps a day, first device"></td><td><input type="number" inputmode="decimal" step="any" min="0" id="stepsB" aria-label="Steps a day, second device"></td></tr><tr><th scope="row">Hours asleep a night</th><td><input type="number" inputmode="decimal" step="any" min="0" id="sleepA" aria-label="Hours asleep a night, first device"></td><td><input type="number" inputmode="decimal" step="any" min="0" id="sleepB" aria-label="Hours asleep a night, second device"></td></tr><tr><th scope="row">Resting heart rate</th><td><input type="number" inputmode="decimal" step="any" min="0" id="rhrA" aria-label="Resting heart rate, first device"></td><td><input type="number" inputmode="decimal" step="any" min="0" id="rhrB" aria-label="Resting heart rate, second device"></td></tr></tbody></table>
+<label class="noprint">Number of days compared<input type="number" min="1" step="1" id="days"></label>
+<div class="card">
+<h2 style="margin-top:0">How far apart were my two devices?</h2>
+<div id="out" aria-live="polite"></div>
+<p>One person, two devices. This cannot show which one is right, and it says nothing about any brand.</p>
+</div>
+<p class="noprint"><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+<script>
+var M=[['steps','Steps a day','steps'],['sleep','Hours asleep a night','hours'],['rhr','Resting heart rate','beats a minute']];
+function val(id){var v=document.getElementById(id).value;return v===''?null:Number(v);}
+function draw(){
+  var out=document.getElementById('out');out.textContent='';
+  function add(t){var p=document.createElement('p');p.textContent=t;out.appendChild(p);}
+  var n=0;
+  M.forEach(function(m){var a=val(m[0]+'A'),b=val(m[0]+'B');if(a===null||b===null||!isFinite(a)||!isFinite(b)||a<0||b<0)return;n++;
+    var g=Math.round(Math.abs(a-b)*10)/10;add(m[1]+': '+(g===0?'no gap':g.toLocaleString('en-GB')+' '+m[2]+' apart'));});
+  if(!n)add('Fill in both boxes on a row to see the gap.');
+  var d=val('days');if(n&&d>=1)add('Days compared: '+Math.floor(d));
+}
+document.addEventListener('input',draw);draw();
+</script>
+</body></html>

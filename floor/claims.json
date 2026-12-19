@@ -1,0 +1,257 @@
+{
+  "_about": "One list of MVL facts that the Floor Check page and the MVL article must both agree with. Edit this file first when a fact changes, then the page and the article. Checked by tools/mvl-drift-guard.mjs. Draft of 19 December 2026.",
+  "version": "2026-12-19b",
+  "parts": [
+    {
+      "id": "slow",
+      "name": "Slow",
+      "label": "Moderate",
+      "minutes": 35,
+      "page": [
+        "Four holds a day, three days a week",
+        "hold 2 minutes, rest 1",
+        "About 35 min"
+      ],
+      "article": [
+        "wall (hold|squat|sit)",
+        "(four|4) (holds|(two-minute|2-minute|2 minute))"
+      ]
+    },
+    {
+      "id": "warm",
+      "name": "Warm",
+      "label": "Moderate",
+      "minutes": 75,
+      "page": [
+        "75 minutes a week",
+        "about 11 minutes every day",
+        "break up long spells of sitting"
+      ],
+      "article": [
+        "75 minutes",
+        "sitting"
+      ]
+    },
+    {
+      "id": "strong",
+      "name": "Strong",
+      "label": "Moderate to weak",
+      "minutes": 30,
+      "page": [
+        "Two bodyweight sessions",
+        "30 minutes in all",
+        "From 65, include balance moves"
+      ],
+      "article": [
+        "(two|2) bodyweight sessions"
+      ]
+    },
+    {
+      "id": "together",
+      "name": "Together",
+      "label": "Moderate to weak",
+      "minutes": 60,
+      "page": [
+        "at least eight weeks",
+        "About 60 minutes"
+      ],
+      "article": [
+        "(eight|8) weeks"
+      ]
+    }
+  ],
+  "total": {
+    "minutes": 200,
+    "page": [
+      "200 min a week",
+      "3 h 20 min"
+    ],
+    "article": [
+      "\\b(200 minutes|3 hours 20)"
+    ]
+  },
+  "required_both": [
+    {
+      "id": "safety-breath",
+      "pattern": "never hold your breath",
+      "why": "Isometric holds raise blood pressure; breath-holding raises it more (19 Dec red team)."
+    },
+    {
+      "id": "safety-999",
+      "pattern": "\\b999\\b",
+      "why": "NHS chest-pain triggers line."
+    },
+    {
+      "id": "below-target",
+      "pattern": "below (that |the )?[^.]{0,25}(target|guideline)",
+      "why": "The Floor is a start below the CMO target, never 'enough'.",
+      "page_optional": true
+    }
+  ],
+  "banned_both": [
+    {
+      "pattern": "two and a third hours",
+      "why": "Old 140-minute total (A1)."
+    },
+    {
+      "pattern": "2 ?h(ours)? 20",
+      "why": "Old 140-minute total (A1)."
+    },
+    {
+      "pattern": "\\b140 ?min",
+      "why": "Old 140-minute total (A1)."
+    },
+    {
+      "pattern": "group (hour )?counts? (as|towards?) (the )?warm",
+      "why": "Group hour counts on its own (A1)."
+    },
+    {
+      "pattern": "\\bsmallest\\b",
+      "why": "No test shows it is the smallest (A6)."
+    },
+    {
+      "pattern": "exercise snacks?",
+      "why": "Banned wording (A3)."
+    },
+    {
+      "pattern": "\\blasting\\b",
+      "why": "Banned wording (A3)."
+    },
+    {
+      "pattern": "10\\.1 ?(%|percent)",
+      "why": "Garcia 2023 says about 10 percent (A9)."
+    },
+    {
+      "pattern": "wall hold[^.]{0,60}\\bFirm\\b|\\bFirm\\b[^.]{0,60}wall hold",
+      "why": "Wall hold label is Moderate (A4)."
+    },
+    {
+      "pattern": "\\bI sell nothing\\b",
+      "why": "Disclosures exist; use 'This piece sells nothing and has no affiliate links' (A7)."
+    },
+    {
+      "pattern": "\\b(two|2) (standard )?drinks a day",
+      "why": "About 25 g a day is about 3.1 UK units a day, 21.9 a week, above the NHS 14 units a week (NHS: 1 unit is 8 g). Merged from the 19 Dec tracker cowork, corrected."
+    },
+    {
+      "pattern": "\\b(66|21) days\\b",
+      "why": "Habit-timing myths; Lally gives a wide range (tracker cowork, agent B)."
+    },
+    {
+      "pattern": "(like|comparable (with|to)) quitting smoking",
+      "why": "Holt-Lunstad 2010 also says causality is not easily established; keep the comparison out."
+    },
+    {
+      "pattern": "adds? years|add years to your life|longer life",
+      "why": "Lifespan claim; CAP Code 12 avoid list (tracker cowork)."
+    },
+    {
+      "pattern": "\\bproven\\b|\\bguaranteed?\\b",
+      "why": "Absolute claim; all evidence is observational or marker-level."
+    },
+    {
+      "pattern": "\\bprevents? (disease|ageing|aging|dementia|falls|death)\\b|\\bcures?\\b|reverses? (ageing|aging)|anti-?ag(e)?ing",
+      "why": "Prevent, treat or cure claims; CAP Code 12.6 and 12.7."
+    },
+    {
+      "pattern": "injury was the main reason",
+      "why": "Relph 2023: injury was the reason for 11 of 15 dropouts interviewed, in a group-plus-app cohort with mean age 47."
+    }
+  ],
+  "sources": [
+    {
+      "id": "cmo",
+      "url": "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report/uk-chief-medical-officers-physical-activity-guidelines",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "edwards2023",
+      "cite": "Edwards et al., BJSM 2023",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "delattre2026",
+      "cite": "Delattre et al., Psychological Medicine 2026",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "cochrane-cd012424",
+      "cite": "Cochrane CD012424",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "pinto2026",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/oby.70349",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "nhs-heart-attack",
+      "url": "https://www.nhs.uk/conditions/heart-attack/",
+      "grade": "B",
+      "read": "2026-12-19"
+    },
+    {
+      "id": "relph2023",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10487403/",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "110 runners, mean age 47.1 (17 to 75), group plus app; 27.3% completed; 64.5% dropout from baseline (does not reconcile with completion); injury 19%; 11 of 15 interviewed dropouts cited injury."
+    },
+    {
+      "id": "windred2024",
+      "url": "https://academic.oup.com/sleep/article/47/1/zsad253/7280269",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "Reference is the least regular fifth; most regular HR 0.70 (full model). Sample 60,997 in Results, 60,977 in Abstract."
+    },
+    {
+      "id": "momma2022",
+      "url": "https://bjsm.bmj.com/content/56/13/755",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "Any vs none RR 0.85 (7 studies); max reduction about 10 to 20% at about 30 to 60 min a week; GRADE very low."
+    },
+    {
+      "id": "holtlunstad2010",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2910600/",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "50% increased likelihood of survival; causality not easily established; read to character 200,000 of 267,210."
+    },
+    {
+      "id": "paluch2022",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "Plateau 6,000 to 8,000 steps at 60+, 8,000 to 10,000 under 60."
+    },
+    {
+      "id": "stamatakis2022",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9800274/",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "25,241 non-exercisers, mean age 61.8; HR 0.61 at 3 one-minute bouts a day; reverse causation not entirely ruled out."
+    },
+    {
+      "id": "cap12",
+      "url": "https://www.asa.org.uk/type/non_broadcast/code_section/12.html",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "Applies to marketing communications; 12.1 objective claims need evidence, if relevant trials on people."
+    },
+    {
+      "id": "nhs-units",
+      "url": "https://www.nhs.uk/live-well/alcohol-advice/calculating-alcohol-units/",
+      "grade": "B",
+      "read": "2026-12-19",
+      "note": "1 unit is 10 ml or 8 g; no more than 14 units a week regularly."
+    }
+  ],
+  "review_by": "2027-10-31",
+  "_grades": "A: primary read in full as raw text. B: read through a summarising fetch or a stored copy. C: abstract or secondary. D: snippet. No source here is above B because every read went through a summarising fetch."
+}

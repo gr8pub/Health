@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Start a weekly group</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;background:#fff;color:#131c25}
+h1{font-size:1.6rem;margin:0 0 8px}h2{font-size:1.1rem;margin:20px 0 6px}.n{border:2px solid #9a4310;border-radius:10px;padding:8px 12px}
+label{display:block;margin:8px 0}input,select,textarea,button{font:inherit;padding:8px;min-height:44px;box-sizing:border-box}textarea{width:100%}
+input[type=checkbox]{min-height:0}.line{border-bottom:1px solid #888;height:2em}button{border:2px solid #0b6b73;border-radius:8px;background:#0b6b73;color:#fff;cursor:pointer}
+input[type=text]{width:100%}.card{border:3px solid #6a3f9f;border-radius:12px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.card p{margin:6px 0;font-size:1.15rem}@media print{.noprint{display:none}body{padding:0}}</style></head><body>
+<h1>Start a weekly group</h1>
+<p class="n"><strong>A toy, not health, medical or legal advice.</strong> Talk to a doctor before you change your health or lifestyle routine.</p>
+<p class="noprint">Fill in the boxes, then print the card for a noticeboard or save it to send to friends. Nothing you type is saved or sent. Only add contact details you are happy for strangers to see.</p>
+<div class="noprint">
+<label>What we do<input type="text" id="what" maxlength="60" placeholder="Walk, dance, run and walk"></label>
+<label>Day and time<input type="text" id="when" maxlength="60" placeholder="Saturdays, 10:00"></label>
+<label>Where we meet (a public place)<input type="text" id="where" maxlength="80"></label>
+<label>How to join (optional)<input type="text" id="join" maxlength="80" placeholder="Just turn up"></label>
+<p><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Come along, same time every week</h2>
+<p><strong>What:</strong> <span data-o="what">________</span></p>
+<p><strong>When:</strong> <span data-o="when">________</span></p>
+<p><strong>Where:</strong> <span data-o="where">________</span></p>
+<p><strong>Join:</strong> <span data-o="join">________</span></p>
+<p>Beginners welcome. Go at your own pace and stop whenever you like. Nobody here is an instructor, and everyone looks after themselves. Talk to a doctor before you change your health or lifestyle routine.</p>
+</div>
+<div class="noprint">
+<h2>Before the first week</h2>
+<label><input type="checkbox"> Pick a time you can keep for eight weeks</label>
+<label><input type="checkbox"> Ask one other person to come, so someone is there when you cannot be</label>
+<label><input type="checkbox"> Check whether the venue or land owner has its own rules or needs insurance</label>
+<label><input type="checkbox"> Decide what happens in bad weather and how people will hear</label>
+<p>This page is not a risk assessment or insurance. Children and anyone who needs support should come with a responsible adult.</p>
+</div>
+<script>
+['what','when','where','join'].forEach(function(k){document.getElementById(k).addEventListener('input',function(e){document.querySelector('[data-o="'+k+'"]').textContent=e.target.value.trim()||'________';});});
+</script>
+</body></html>
