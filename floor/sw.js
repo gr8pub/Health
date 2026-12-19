@@ -1,6 +1,6 @@
 // MVL Floor Check service worker. Network first for the page so updates arrive, cache as the offline fallback.
 // Bump CACHE when index.html changes. Nothing user-entered is ever cached here: ticks live in localStorage.
-const CACHE = "mvl-floor-check-v5";
+const CACHE = "mvl-floor-check-v6";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => {}));

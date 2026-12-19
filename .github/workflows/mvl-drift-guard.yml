@@ -1,0 +1,34 @@
+# Runs the MVL drift guard on every pull request that touches the Floor page or its facts.
+# Read-only token, no secrets, no third-party actions beyond checkout, no network calls in the check.
+name: MVL drift guard
+on:
+  pull_request:
+    paths: ["floor/**", "tools/**", "articles/mvl/**", ".github/workflows/mvl-drift-guard.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mvl-drift-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Pin this to a full commit SHA before merge (tag used here because the SHA was not checked in this session).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Guard self-test
+        run: node tools/fixtures/self-test.mjs
+      - name: CSP hashes match the page scripts
+        run: node tools/csp-hash.mjs --check
+      - name: Check page (and article if present)
+        run: |
+          ART=""
+          if [ -f articles/mvl/article.txt ]; then ART="--article articles/mvl/article.txt"; fi
+          REL=""
+          # Merging into main means release: open [CONFIRM] brackets then fail instead of warn.
+          if [ "${{ github.base_ref }}" = "main" ]; then REL="--release"; fi
+          node tools/mvl-drift-guard.mjs $ART $REL --base "origin/${{ github.base_ref }}"
