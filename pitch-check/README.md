@@ -6,7 +6,7 @@ The pasted text is not sent or saved by the page. The page loads its own files (
 
 ## Files
 - index.html (the whole tool: styles, script, the audit prompt in a script tag)
-- manifest.webmanifest, sw.js (cache name pitch-check-v3, network first), icon-192.png, icon-512.png, apple-touch-icon.png
+- manifest.webmanifest, sw.js (cache name pitch-check-v4, network first), icon-192.png, icon-512.png, apple-touch-icon.png
 
 ## Known limits
 - Heuristic word matching. It cannot judge truth, images, video or audio. English only. Not medical advice.
