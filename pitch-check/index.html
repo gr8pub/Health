@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-/* Layout concept: a result banner that says what to look at, with no score, over a text panel where each trick is marked in its own colour. */
+/* Layout concept: a result banner that says what to look at, with no score, over a text panel where found words are marked with a highlighter. */
 :root {
   --bg: #eceff2; --surface: #ffffff; --fg: #131c25; --muted: #4f5d6a; --line: #c9d1d8; --accent: #0b6b73; --warn: #9a4310;
   --ok: #2b7a37; --mid: #8a5a00; --bad: #b3261e; --on-hue: #ffffff;
@@ -66,24 +66,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .count { font-variant-numeric: tabular-nums; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { --h: var(--g-scarcity); font: inherit; font-size: 0.9rem; font-weight: 600; min-height: 44px; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--h); background: transparent; color: var(--fg); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-.chip b { font-variant-numeric: tabular-nums; min-width: 1.4em; text-align: center; border-radius: 99px; padding: 0 6px; background: var(--line); color: var(--fg); }
-.chip[data-n="0"] { border-style: dashed; }
-.chip:not([data-n="0"]) b { background: var(--h); color: var(--surface); }
-.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--h); }
-.chip[data-g="scarcity"], .mk[data-g="scarcity"] { --h: var(--g-scarcity); }
-.chip[data-g="proof"], .mk[data-g="proof"] { --h: var(--g-proof); }
-.chip[data-g="authority"], .mk[data-g="authority"] { --h: var(--g-authority); }
-.chip[data-g="miracle"], .mk[data-g="miracle"] { --h: var(--g-miracle); }
-.chip[data-g="vague"], .mk[data-g="vague"] { --h: var(--g-vague); }
-.chip[data-g="fear"], .mk[data-g="fear"] { --h: var(--g-fear); }
-.chip[data-g="money"], .mk[data-g="money"] { --h: var(--g-money); }
-.chip[data-g="stop"], .mk[data-g="stop"] { --h: var(--g-stop); }
+.chip { font: inherit; font-size: 0.9rem; font-weight: 600; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.chip b { font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: center; border-radius: 6px; padding: 0 6px; background: var(--line); color: var(--fg); }
+.chip:not([data-n="0"]) { background: var(--fg); border-color: var(--fg); color: var(--surface); font-weight: 700; }
+.chip:not([data-n="0"]) b { background: #ffd60a; color: #111111; font-size: 1.05rem; }
+.chip[data-g="stop"]:not([data-n="0"]) { background: var(--bad); border-color: var(--bad); color: var(--on-hue); }
+.chip[data-g="stop"]:not([data-n="0"]) b { background: var(--surface); color: var(--fg); }
+.chip[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
 .marked { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; }
-.mk { cursor: pointer; border-radius: 3px; padding: 0 2px; border-bottom: 3px solid var(--h); background: color-mix(in srgb, var(--h) 18%, transparent); }
-.mk[aria-current="true"] { background: color-mix(in srgb, var(--h) 40%, transparent); }
+.mk { cursor: pointer; border-radius: 3px; padding: 0 2px; background: #ffd60a; color: #111111; font-weight: 600; }
+.mk[data-g="stop"] { background: var(--bad); color: var(--on-hue); }
+.mk[aria-current="true"] { outline: 3px solid var(--accent); }
 .why { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
-.why[data-g="scarcity"] { border-left-color: var(--g-scarcity); } .why[data-g="proof"] { border-left-color: var(--g-proof); } .why[data-g="authority"] { border-left-color: var(--g-authority); } .why[data-g="miracle"] { border-left-color: var(--g-miracle); } .why[data-g="vague"] { border-left-color: var(--g-vague); } .why[data-g="fear"] { border-left-color: var(--g-fear); } .why[data-g="money"] { border-left-color: var(--g-money); } .why[data-g="stop"] { border-left-color: var(--g-stop); }
+.why[data-g] { border-left-color: var(--fg); } .why[data-g="stop"] { border-left-color: var(--bad); }
 .care { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 
 fieldset.q { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
