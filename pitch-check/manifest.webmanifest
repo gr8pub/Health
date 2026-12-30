@@ -1,0 +1,14 @@
+{
+  "name": "Pitch Check",
+  "short_name": "Pitch Check",
+  "description": "Paste a health advert or post, see the persuasion tricks, and decide what to check before you trust it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
