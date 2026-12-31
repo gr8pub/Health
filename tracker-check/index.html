@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Tracker Check</title>
+<style>
+:root{--bg:#fff;--fg:#17202a;--mute:#56636f;--line:#d9dee3;--card:#f5f7f9;--hot:#a4301f;--go:#145c4c}
+@media(prefers-color-scheme:dark){:root{--bg:#11161b;--fg:#e8edf1;--mute:#a3afba;--line:#2b343d;--card:#1a2128;--hot:#ff8f7d;--go:#6fd3bb}}
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:720px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+h1{margin:.2em 0}h2{font-size:1.15rem;margin-top:1.6em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.mute{color:var(--mute);font-size:.9rem}.hot{color:var(--hot);font-weight:600}
+input,button{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--go);color:var(--go);border-radius:8px;padding:8px 14px}
+label{display:block;margin:10px 0 4px;font-weight:600}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Tracker Check</h1>
+<p class="box"><strong>Early test version.</strong> Not yet tried with real recordings. The Windows script has never been run on a Windows computer.</p>
+<p>Which apps on your iPhone, iPad, Android or Windows device contacted the most tracking domains? Your file is read on this device and is not sent anywhere. This page sets no cookies and runs no analytics. The web host may log visits.</p>
+<details class="box" open><summary>iPhone and iPad</summary>
+<ol>
+<li>Settings, Privacy &amp; Security, App Privacy Report, Turn On.</li>
+<li>Use the device as normal for a few days. It keeps the last seven.</li>
+<li>Go back to the same screen, tap Share, then Save to Files.</li>
+<li>Choose that file below. Do this separately for iPhone and iPad.</li>
+</ol></details>
+<details class="box"><summary>Android</summary><ol>
+<li>Install PCAPdroid, a free open source recorder, from Google Play or F-Droid. It works as a local VPN, so turn any other VPN off while recording.</li>
+<li>Start capture, allow the VPN request, and use your phone for a while. You do not need to turn on TLS decryption.</li>
+<li>Stop, open Connections, then Save as CSV from the menu.</li>
+<li>Choose that file below.</li>
+</ol></details>
+<details class="box"><summary>Windows (test version)</summary><ol>
+<li>Open PowerShell from the Start menu.</li>
+<li>Paste the script below, press Enter, and use your computer for 30 minutes. Keep the window open.</li>
+<li>Choose the file it saves on your Desktop.</li>
+</ol>
+<p class="mute">It only reads your current connections and saved web addresses and writes one file. It misses very brief connections, some video-style connections, and browsers that use their own secure address lookup. It has not yet been run on a Windows computer. Do not run it on a work computer without IT's permission.</p>
+<button id="c">Copy script</button><pre style="white-space:pre-wrap;font-size:.75rem" id="ps">$minutes = 30
+$seen = @{}
+$end = (Get-Date).AddMinutes($minutes)
+while ((Get-Date) -lt $end) {
+  $names = @{}
+  Get-DnsClientCache | Where-Object { $_.Data } | ForEach-Object { $names[$_.Data] = $_.Entry }
+  Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue | ForEach-Object {
+    $domain = $names[$_.RemoteAddress]
+    if ($domain) {
+      $app = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+      if ($app -and -not $seen.ContainsKey("$app|$domain")) {
+        $seen["$app|$domain"] = [pscustomobject]@{ Process = $app; Domain = $domain; FirstSeen = (Get-Date -Format s) }
+      }
+    }
+  }
+  Start-Sleep -Seconds 5
+}
+$file = Join-Path ([Environment]::GetFolderPath('Desktop')) 'tracker-check-windows.csv'
+$seen.Values | Export-Csv -NoTypeInformation -Encoding UTF8 $file
+Write-Host "Saved $file"</pre></details>
+<label for="a">Your report</label><input type="file" id="a">
+<label for="b">Older report, to see what changed (optional)</label><input type="file" id="b">
+<p><button id="s">Try made-up sample data</button></p>
+<p id="msg" class="hot" role="status"></p>
+<div id="out"></div>
+<p class="mute">A guide, not proof of wrongdoing. On iPhone and iPad, "tracking domain" means Apple's report marked it as potentially collecting information across apps and sites. On Android and Windows it means it matched a list of about 200 advertising, analytics and data company domains, taken from the Tattle project (MIT licence, copyright 2026 HrishikeshSriramoju), so unlisted trackers are missed. Do not compare scores between systems. No recording shows what data was sent. Not affiliated with Apple, Google or Microsoft.</p>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const many=(n,w)=>n+" "+w+(n===1?"":"s");
+const LIST={"2mdn.net": "Google", "admob.com": "Google", "app-ads-services.com": "Google", "adservice.google.com": "Google", "doubleclick.net": "Google", "googleadservices.com": "Google", "googlesyndication.com": "Google", "googletagservices.com": "Google", "imasdk.googleapis.com": "Google", "app-analytics-services.com": "Google", "app-analytics-services-att.com": "Google", "app-measurement.com": "Google", "firebaselogging-pa.googleapis.com": "Google", "firebaselogging.googleapis.com": "Google", "google-analytics.com": "Google", "googletagmanager.com": "Google", "an.facebook.com": "Meta", "connect.facebook.net": "Meta", "graph.facebook.com": "Meta", "amazon-adsystem.com": "Amazon", "iadsdk.apple.com": "Apple", "adnxs.com": "Microsoft", "bat.bing.com": "Microsoft", "clarity.ms": "Microsoft", "px.ads.linkedin.com": "LinkedIn", "ads-api.twitter.com": "X", "ads-twitter.com": "X", "analytics.twitter.com": "X", "analytics.tiktok.com": "ByteDance", "business-api.tiktok.com": "ByteDance", "pangle.io": "ByteDance", "pangleglobal.com": "ByteDance", "sc-static.net": "Snap", "tr.snapchat.com": "Snap", "ct.pinterest.com": "Pinterest", "q.quora.com": "Quora", "alb.reddit.com": "Reddit", "ads.yahoo.com": "Yahoo", "analytics.yahoo.com": "Yahoo", "flurry.com": "Yahoo", "gdt.qq.com": "Tencent", "appmetrica.yandex.com": "Yandex", "appmetrica.yandex.net": "Yandex", "umeng.com": "Alibaba", "umengcloud.com": "Alibaba", "adobedc.net": "Adobe", "demdex.net": "Adobe", "everesttech.net": "Adobe", "omtrdc.net": "Adobe", "bluekai.com": "Oracle", "moatads.com": "Oracle", "adcolony.com": "Digital Turbine", "fyber.com": "Digital Turbine", "inner-active.mobi": "Digital Turbine", "applovin.com": "AppLovin", "applvn.com": "AppLovin", "mopub.com": "AppLovin", "appodeal.com": "Appodeal", "appodealx.com": "Appodeal", "bidmachine.io": "BidMachine", "chartboost.com": "Chartboost", "hyprmx.com": "HyprMX", "inmobi.com": "InMobi", "kidoz.net": "Kidoz", "liftoff.io": "Liftoff", "vungle.com": "Liftoff", "loopme.me": "LoopMe", "mintegral.com": "Mintegral", "mobilefuse.com": "MobileFuse", "rayjump.com": "Mintegral", "moloco.com": "Moloco", "ogury.co": "Ogury", "ogury.io": "Ogury", "smaato.net": "Verve", "startappservice.com": "Start.io", "superawesome.tv": "SuperAwesome", "ironsrc.com": "Unity", "ironsrc.mobi": "Unity", "supersonicads.com": "Unity", "tapjoy.com": "Unity", "unityads.unity3d.com": "Unity", "cdp.cloud.unity3d.com": "Unity", "pubnative.net": "Verve", "33across.com": "33Across", "3lift.com": "TripleLift", "adform.net": "Adform", "adsafeprotected.com": "Integral Ad Science", "adsrvr.org": "The Trade Desk", "bidswitch.net": "Criteo", "casalemedia.com": "Index Exchange", "criteo.com": "Criteo", "criteo.net": "Criteo", "doubleverify.com": "DoubleVerify", "freewheel.tv": "Comcast", "fwmrm.net": "Comcast", "gimbal.com": "Infillion", "gumgum.com": "GumGum", "id5-sync.com": "ID5", "indexww.com": "Index Exchange", "innovid.com": "Innovid", "krxd.net": "Salesforce", "liadm.com": "Zeta Global", "lijit.com": "Sovrn", "media.net": "Media.net", "mookie1.com": "WPP", "openx.net": "OpenX", "outbrain.com": "Teads", "permutive.app": "Permutive", "permutive.com": "Permutive", "pubmatic.com": "PubMatic", "quantcount.com": "Quantcast", "quantserve.com": "Quantcast", "rubiconproject.com": "Magnite", "seedtag.com": "Seedtag", "sharethrough.com": "Equativ", "smartadserver.com": "Equativ", "sovrn.com": "Sovrn", "spotx.tv": "Magnite", "spotxchange.com": "Magnite", "stickyadstv.com": "Comcast", "taboola.com": "Taboola", "teads.tv": "Teads", "tremorhub.com": "Nexxen", "turn.com": "Nexxen", "yieldmo.com": "Yieldmo", "adj.st": "AppLovin", "adjust.com": "AppLovin", "adjust.io": "AppLovin", "adjust.net.in": "AppLovin", "adjust.world": "AppLovin", "airbridge.io": "Airbridge", "app.link": "Branch", "branch.io": "Branch", "appsflyer.com": "AppsFlyer", "appsflyersdk.com": "AppsFlyer", "onelink.me": "AppsFlyer", "impactradius-event.com": "Impact", "ojrq.net": "Impact", "kochava.com": "Kochava", "linksynergy.com": "Rakuten", "singular.net": "Singular", "tenjin.com": "Tenjin", "tenjin.io": "Tenjin", "amplitude.com": "Amplitude", "chartbeat.com": "Chartbeat", "chartbeat.net": "Chartbeat", "conviva.com": "Conviva", "heap.io": "Contentsquare", "heapanalytics.com": "Contentsquare", "localytics.com": "Upland", "mixpanel.com": "Mixpanel", "mxpnl.com": "Mixpanel", "mparticle.com": "Rokt", "parsely.com": "Automattic", "pendo.io": "Pendo", "posthog.com": "PostHog", "imrworldwide.com": "Nielsen", "scorecardresearch.com": "Comscore", "segment.com": "Twilio", "segment.io": "Twilio", "tealiumiq.com": "Tealium", "contentsquare.net": "Contentsquare", "hotjar.com": "Contentsquare", "hotjar.io": "Contentsquare", "fullstory.com": "FullStory", "glassboxdigital.io": "Glassbox", "logrocket.com": "LogRocket", "lr-ingest.io": "LogRocket", "mouseflow.com": "Mouseflow", "quantummetric.com": "Quantum Metric", "sessioncam.com": "Glassbox", "smartlook.cloud": "Cisco", "smartlook.com": "Cisco", "uxcam.com": "UXCam", "airship.com": "Airship", "urbanairship.com": "Airship", "attentivemobile.com": "Attentive", "attn.tv": "Attentive", "batch.com": "Batch", "appboy.com": "Braze", "braze.com": "Braze", "braze.eu": "Braze", "clevertap-prod.com": "CleverTap", "clevertap.com": "CleverTap", "leanplum.com": "CleverTap", "wzrkt.com": "CleverTap", "customer.io": "Customer.io", "iterable.com": "Iterable", "klaviyo.com": "Klaviyo", "moengage.com": "MoEngage", "onesignal.com": "OneSignal", "pushwoosh.com": "Pushwoosh", "useinsider.com": "Insider", "agkn.com": "TransUnion", "crwdcntrl.net": "Publicis", "cuebiq.com": "Cuebiq", "exelator.com": "Nielsen", "eyeota.net": "Dun & Bradstreet", "rlcdn.com": "LiveRamp", "tapad.com": "Experian"};
+const owner=host=>{const p=host.split(".");for(let i=0;i<p.length-1;i++){const k=p.slice(i).join(".");if(Object.prototype.hasOwnProperty.call(LIST,k))return LIST[k]}return null};
+function csvRows(t){const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"){row.push(f.replace(/\r$/,""));rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+function parseCsv(rows){
+  const h=rows[0],col=n=>h.indexOf(n);
+  const win=col("Process")>=0&&col("Domain")>=0;
+  const ai=win?col("Process"):col("App"),pi=win?-1:col("PackageName"),di=win?col("Domain"):col("Info");
+  const apps=new Map();let good=0,bad=0;
+  for(const r of rows.slice(1)){
+    if(r.length===1&&!r[0])continue;
+    if(r.length<h.length){bad++;continue}
+    good++;
+    const id=r[ai]||(pi>=0&&r[pi])||"Unknown app";
+    if(!apps.has(id))apps.set(id,{id,track:new Map(),other:new Set(),web:new Set(),sensors:{},night:0});
+    const a=apps.get(id),host=r[di].toLowerCase().replace(/^[a-z]+:\/\//,"").split(/[\/:?]/)[0].replace(/\.$/,"");
+    if(!host.includes(".")||/^[\d.]+$/.test(host))continue;
+    if(owner(host))a.track.set(host,(a.track.get(host)||0)+1);else a.other.add(host);
+  }
+  return finish(apps,good,bad,win?"windows":"android");
+}
+function finish(apps,good,bad,os){
+  const list=[...apps.values()].map(a=>(a.hits=[...a.track.values()].reduce((x,y)=>x+y,0),a));
+  list.sort((x,y)=>y.track.size-x.track.size||y.hits-x.hits||x.id.localeCompare(y.id));
+  return{list,good,bad,os};
+}
+function parse(text){
+  text=text.replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/,1)[0].replace(/"/g,"").split(",");
+  if((first.includes("Process")&&first.includes("Domain"))||(first.includes("PackageName")&&first.includes("Info")))return parseCsv(csvRows(text));
+  const apps=new Map();let good=0,bad=0;
+  const app=id=>{if(!apps.has(id))apps.set(id,{id,track:new Map(),other:new Set(),web:new Set(),sensors:{},night:0});return apps.get(id)};
+  for(const line of text.split(/\r?\n/)){
+    if(!line.trim())continue;
+    let r;try{r=JSON.parse(line)}catch(e){bad++;continue}
+    if(!r||typeof r!=="object"){bad++;continue}
+    if(r.type==="networkActivity"&&r.bundleID&&r.domain){
+      good++;const a=app(r.bundleID),tracking=Number(r.domainType)===1;
+      if(r.context){if(tracking)a.web.add(r.domain)}
+      else if(tracking)a.track.set(r.domain,Math.max(a.track.get(r.domain)||0,Number(r.hits)||0));
+      else a.other.add(r.domain);
+    }else if(r.type==="access"&&r.accessor&&r.accessor.identifier){
+      good++;if(r.kind==="intervalEnd")continue;
+      const a=app(r.accessor.identifier),c=String(r.category||"other");
+      a.sensors[c]=(a.sensors[c]||0)+1;
+      const h=new Date(r.timeStamp).getHours();if(h>=0&&h<5)a.night++;
+    }
+  }
+  return finish(apps,good,bad,"apple");
+}
+function render(now,old){
+  const out=$("out");out.replaceChildren();$("msg").textContent="";
+  if(!now.good){$("msg").textContent="No records found. Choose an App Privacy Report, a PCAPdroid CSV or the Windows recorder file.";return}
+  const before=old&&old.good&&old.os===now.os?new Map(old.list.map(a=>[a.id,a])):null;
+  const n=now.list.filter(a=>a.track.size).length;
+  out.append(el("h2",n+" of "+many(now.list.length,"app")+" contacted a tracking domain"));
+  if(now.bad)out.append(el("p",many(now.bad,"line")+(now.bad===1?" could not be read and was skipped.":" could not be read and were skipped."),"mute"));
+  now.list.forEach((a,i)=>{
+    const d=el("details",null,"box");
+    d.append(el("summary",(i+1)+". "+a.id));
+    d.append(el("div",many(a.track.size,"tracking domain")+", "+many(a.hits,now.os==="apple"?"contact":"record")+" with them",a.track.size?"hot":"mute"));
+    if(before){const p=before.get(a.id);d.append(el("div",p?"Older report: "+many(p.track.size,"tracking domain")+", "+many(p.hits,"contact"):"Not in the older report","mute"))}
+    const sec=(title,items)=>{if(!items.length)return;d.append(el("p",title));const u=el("ul");items.forEach(t=>u.append(el("li",t)));d.append(u)};
+    sec("Tracking domains",[...a.track].sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+" ("+v+")"));
+    sec("Sensor and data access",Object.entries(a.sensors).map(([k,v])=>k+": "+many(v,"time")));
+    if(a.night)d.append(el("p",many(a.night,"access")+" between midnight and 5am. Worth a look if you were not using it.","hot"));
+    if(a.web.size)d.append(el("p",many(a.web.size,"tracking domain")+" came from web pages opened inside this app (not counted above).","mute"));
+    if(a.other.size)d.append(el("p",many(a.other.size,"other domain")+" not marked as tracking.","mute"));
+    out.append(d);
+  });
+  const h=el("div",null,"box");h.append(el("strong","What you can do"));
+  const u=el("ul");
+  if(old&&old.good&&old.os!==now.os)$("msg").textContent="The two files come from different systems, so they were not compared.";
+  const STEPS={android:["Delete apps you no longer use.",
+   "Settings, Google, All services, Ads: look for the option to delete your advertising ID (menus vary by phone).",
+   "Settings, Privacy, Privacy dashboard: see which apps used location, camera or microphone, and remove what they do not need.",
+   "In the app's data usage settings, turn off background data for apps that have no reason to use it.",
+   "Stop PCAPdroid when you finish, and record again in a week to compare."],
+  windows:["Uninstall programs you no longer use.",
+   "Settings, Privacy & security, General: turn off the advertising ID.",
+   "Settings, Apps, Installed apps, Advanced options: set background permission to Never (not offered for all programs).",
+   "Settings, Privacy & security: check location, camera and microphone access.",
+   "Run the recorder again later and compare."]};
+  (STEPS[now.os]||["Delete apps you no longer use.",
+   "Settings, Privacy & Security, Tracking: switch off apps, or stop them asking.",
+   "Settings, General, Background App Refresh: switch off apps that have no reason to update unseen.",
+   "Settings, Battery, View All Battery Usage, tap a day, scroll down, tap an app: see its background time (menus vary by iOS version).",
+   "Settings, Privacy & Security: remove location, microphone, camera and photo access you do not need.",
+   "A week later, export again and add the older file above to compare."]).forEach(t=>u.append(el("li",t)));
+  h.append(u);out.append(h);
+}
+async function run(){
+  const f=$("a").files[0];if(!f)return;
+  const g=$("b").files[0];
+  try{render(parse(await f.text()),g?parse(await g.text()):null)}catch(e){$("msg").textContent="Could not read that file."}
+}
+$("c").onclick=()=>navigator.clipboard.writeText($("ps").textContent).then(()=>{$("c").textContent="Copied"}).catch(()=>{$("c").textContent="Select the text and copy it"});
+$("a").onchange=run;$("b").onchange=run;
+$("s").onclick=()=>{
+  const net=(bundleID,domain,hits,domainType,context)=>JSON.stringify({type:"networkActivity",bundleID,domain,hits,domainType,context:context||""});
+  const acc=(identifier,category,timeStamp)=>JSON.stringify({type:"access",accessor:{identifier},category,kind:"intervalBegin",timeStamp});
+  render(parse([
+    net("example.sample.puzzlegame","ads.example.net",240,1),net("example.sample.puzzlegame","measure.example.org",90,1),net("example.sample.puzzlegame","profile.example.com",31,1),
+    net("example.sample.shopping","ads.example.net",55,1),net("example.sample.shopping","cdn.example.com",300,2),
+    net("example.sample.browser","pixel.example.org",12,1,"news.example.com"),
+    acc("example.sample.shopping","location","2026-12-29T03:10:00"),acc("example.sample.puzzlegame","photos","2026-12-29T14:00:00")
+  ].join("\n")),null);
+};
+</script>
+</body>
+</html>
